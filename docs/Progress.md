@@ -1,8 +1,8 @@
 # Injo — Progress Log
 
 **Last updated:** 2026-12-29  
-**Current phase:** Phase 3 in progress — starting **Slice 3.2**  
-**Next up for fresh session:** **Phase 3 / Slice 3.2** — History screen (past-day grouped archive with tap-header-to-review and tap-entry-to-edit).
+**Current phase:** Phase 3 complete — next **Phase 4 / Slice 4.1**  
+**Next up for fresh session:** **Phase 4 / Slice 4.1** — Settings Appearance controls (`System`/`Light`/`Dark`, 10 presets + `Custom` color scheme sheet with Dark/Light HSV wheel, hex inputs, live preview, contrast guard, and Reset).
 
 ---
 
@@ -16,9 +16,9 @@
 | 2 | 2.1 | Local data layer & repositories | `[x]` Done | `d18aff1` | Drift DB/DAO + codegen, `SettingsRepository`, midnight-rollover provider, 26/26 tests |
 | 2 | 2.2 | Onboarding flow (3 pages) | `[x]` Done | `c90d751` | 3-page `PageView`, custom painters, mock gradient thread, 28/28 tests |
 | 2 | 2.3 | Today screen & Check-in composer (CRUD) | `[x]` Done | `996ee5d` | 29/29 tests, debug APK built (31.6s); `adb` install skipped (`ca829b23` disconnected) |
-| 3 | 3.1 | Review screen (`Your day` & `/review/:date`) | `[x]` Done | *(this commit)* | Continuous gradient timeline, soft-blended mood bar, 31/31 tests, installed on `CPH2613` |
-| 3 | 3.2 | History screen | `[ ]` Pending | — | Ready to start |
-| 4 | 4.1 | Settings Appearance & Custom theme sheet | `[ ]` Pending | — | Not started |
+| 3 | 3.1 | Review screen (`Your day` & `/review/:date`) | `[x]` Done | `523e73b` | Continuous gradient timeline, soft-blended mood bar, 31/31 tests, installed on `CPH2613` |
+| 3 | 3.2 | History screen | `[x]` Done | *(this commit)* | Grouped past days, tap header -> `/review/:date`, tap entry -> edit, 32/32 tests |
+| 4 | 4.1 | Settings Appearance & Custom theme sheet | `[ ]` Pending | — | Ready to start |
 | 4 | 4.2 | Reminders, notifications & Markdown export | `[ ]` Pending | — | Not started |
 | 5 | 5.1 | Full verification, emulator smoke test & polish | `[ ]` Pending | — | Not started |
 
@@ -45,9 +45,10 @@ Status key: `[ ]` Pending · `[~]` In progress · `[x]` Done (tested, committed,
 - **2026-12-29 (Slice 2.3):** Implemented `TodayScreen` (empty + reverse-chronological mood-gradient thread, hollow first-of-day ring, no trial badge) and `CheckInScreen` (Create with context-aware prompts + optional mood selector + keyboard-aware `Done`; Edit with tappable time chip, `Save`, and delete confirmation). Fixed Drift close timer cleanup in widget tests. Verified `flutter analyze` (No issues), `flutter test` (+29 passed), and `flutter build apk --debug` (31.6s). `adb` install skipped because `ca829b23` was disconnected.
 - **2026-12-29 (Branding):** Replaced Android legacy & adaptive launcher icons with cropped `Design/Logo.png` (tight `320×320` legacy crop; `560×560` optically centered adaptive foreground verified unclipped inside circular mask).
 - **2026-12-29 (Slice 3.1):** Implemented `ReviewScreen`, `HourlyTimelineStrip` (continuous active-hour axis with quarter-hour/hourly ticks & chronological mood gradient), and `MoodDistributionBar` (soft-blended proportional gradient over mood-tagged entries only). Verified `flutter analyze` (No issues) and `flutter test` (+31 passed). Built debug APK and installed on `CPH2613`.
+- **2026-12-29 (Slice 3.2):** Implemented `HistoryScreen` (empty state + lazy reverse-chronological date groups, tappable headers pushing `/review/:date`, inline mood-gradient threads with tap-to-edit). Verified `flutter analyze` (No issues) and `flutter test` (+32 passed).
 
 ---
 
 ## Session Handoff Notes
-- **Phase 2 complete** (`d18aff1`, `c90d751`, Slice 2.3). Recommended: `/compact` or fresh session before starting **Phase 3 / Slice 3.1** (`review_screen.dart` + `hourly_timeline_strip.dart` + `mood_distribution_bar.dart`). Reconnect `CPH2613` over USB to install the latest APK.
+- **Phase 3 complete** (`523e73b`, Slice 3.2). Recommended: `/compact` or fresh session before starting **Phase 4 / Slice 4.1** (Settings Appearance + Custom Color Scheme sheet) and **Slice 4.2** (Reminders, notifications & Markdown export).
 - Remember: ask before adding any package not already listed in `SPEC.md §6.2`.

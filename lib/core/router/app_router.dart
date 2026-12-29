@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../data/repositories/settings_repository.dart';
 import '../../features/checkin/checkin_screen.dart';
+import '../../features/history/history_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
 import '../../features/review/review_screen.dart';
 import '../../features/today/today_screen.dart';
@@ -62,10 +63,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/history',
-                builder: (context, state) => const _PlaceholderSimpleScreen(
-                  title: 'History',
-                  emptyText: 'No earlier check-ins yet.',
-                ),
+                builder: (context, state) => const HistoryScreen(),
               ),
             ],
           ),
