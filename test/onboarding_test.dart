@@ -1,6 +1,10 @@
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:injo/app.dart';
+import 'package:injo/data/db/app_database.dart';
+import 'package:injo/data/repositories/check_in_repository.dart';
 import 'package:injo/data/repositories/settings_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -10,11 +14,13 @@ void main() {
   ) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
+    final db = AppDatabase(NativeDatabase.memory());
 
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
+          appDatabaseProvider.overrideWithValue(db),
         ],
         child: const InjoApp(),
       ),
@@ -41,6 +47,10 @@ void main() {
       findsOneWidget,
     );
     expect(prefs.getBool('onboardingComplete'), isTrue);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 10));
+    await db.close();
   });
 
   testWidgets('Skip jumps directly to Today and marks onboarding complete', (
@@ -48,11 +58,13 @@ void main() {
   ) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
+    final db = AppDatabase(NativeDatabase.memory());
 
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
+          appDatabaseProvider.overrideWithValue(db),
         ],
         child: const InjoApp(),
       ),
@@ -63,5 +75,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Check in'), findsOneWidget);
     expect(prefs.getBool('onboardingComplete'), isTrue);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 10));
+    await db.close();
   });
 }

@@ -3,11 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/repositories/settings_repository.dart';
+import '../../features/checkin/checkin_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
+import '../../features/today/today_screen.dart';
 import '../theme/app_typography.dart';
 import '../theme/injo_palette.dart';
 import '../widgets/nav_icons.dart';
-import '../widgets/pill_button.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final onboardingDone = ref.read(settingsControllerProvider).onboardingComplete;
@@ -19,6 +20,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/onboarding',
         builder: (context, state) => const OnboardingScreen(),
       ),
+      GoRoute(
+        path: '/check-in',
+        builder: (context, state) => const CheckInScreen(),
+      ),
+      GoRoute(
+        path: '/check-in/:id',
+        builder: (context, state) => CheckInScreen(
+          entryId: state.pathParameters['id'],
+        ),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return _InjoShellScaffold(navigationShell: navigationShell);
@@ -28,7 +39,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/today',
-                builder: (context, state) => const _PlaceholderTodayScreen(),
+                builder: (context, state) => const TodayScreen(),
               ),
             ],
           ),
@@ -165,51 +176,6 @@ class _NavTabButton extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _PlaceholderTodayScreen extends StatelessWidget {
-  const _PlaceholderTodayScreen();
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.injoPalette;
-    return Stack(
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              'No check-ins yet today. Pause, and note how you start.',
-              style: AppTypography.onboardingBody(palette.textSecondary),
-            ),
-          ),
-        ),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 24,
-          child: Center(
-            child: PillButton(
-              label: 'Check in',
-              icon: Icons.add,
-              elevated: true,
-              horizontalPadding: 28,
-              verticalPadding: 15,
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Check-in composer coming in Slice 2.3'),
-                    duration: Duration(seconds: 2),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

@@ -1,8 +1,8 @@
 # Injo — Progress Log
 
 **Last updated:** 2026-12-29  
-**Current phase:** Phase 2 in progress — starting **Slice 2.3**  
-**Next up for fresh session:** **Phase 2 / Slice 2.3** — Today thread (mood-gradient nodes + hollow first-of-day ring) and Create/Edit/Delete Check-in composer.
+**Current phase:** Phase 2 complete — next **Phase 3 / Slice 3.1**  
+**Next up for fresh session:** **Phase 3 / Slice 3.1** — Review screen (`Your day` continuous horizontal mood-gradient timeline, blended mood bar, percentage breakdown, and `/review/:date`).
 
 ---
 
@@ -14,9 +14,9 @@
 | 1 | 1.1 | Theme engine, 10 presets & contrast guard | `[x]` Done | `526a196` | 10 Light/Dark presets, 5 moods, `CustomThemeBuilder`, 9 theme unit tests passed |
 | 1 | 1.2 | Core widgets, mood gradient utility & shell | `[x]` Done | `5b4cad7` | 20/20 tests, debug APK built, installed & launched on `CPH2613` via `adb` |
 | 2 | 2.1 | Local data layer & repositories | `[x]` Done | `d18aff1` | Drift DB/DAO + codegen, `SettingsRepository`, midnight-rollover provider, 26/26 tests |
-| 2 | 2.2 | Onboarding flow (3 pages) | `[x]` Done | *(this commit)* | 3-page `PageView`, custom painters, mock gradient thread, 28/28 tests |
-| 2 | 2.3 | Today screen & Check-in composer (CRUD) | `[ ]` Pending | — | Ready to start |
-| 3 | 3.1 | Review screen (`Your day` & `/review/:date`) | `[ ]` Pending | — | Not started |
+| 2 | 2.2 | Onboarding flow (3 pages) | `[x]` Done | `c90d751` | 3-page `PageView`, custom painters, mock gradient thread, 28/28 tests |
+| 2 | 2.3 | Today screen & Check-in composer (CRUD) | `[x]` Done | *(this commit)* | 29/29 tests, debug APK built (31.6s); `adb` install skipped (`ca829b23` disconnected) |
+| 3 | 3.1 | Review screen (`Your day` & `/review/:date`) | `[ ]` Pending | — | Ready to start |
 | 3 | 3.2 | History screen | `[ ]` Pending | — | Not started |
 | 4 | 4.1 | Settings Appearance & Custom theme sheet | `[ ]` Pending | — | Not started |
 | 4 | 4.2 | Reminders, notifications & Markdown export | `[ ]` Pending | — | Not started |
@@ -42,9 +42,10 @@ Status key: `[ ]` Pending · `[~]` In progress · `[x]` Done (tested, committed,
 - **2026-12-29 (Slice 1.2):** Implemented `MoodGradient`, `InjoTimeFormat`, `InjoSwitch`, `PillButton`, `MoodIcon`, `InjoNavIcon`, `TimelineEntryTile`, and 4-tab `StatefulShellRoute.indexedStack` shell (`app_router.dart`, `app.dart`, `main.dart`). Verified `flutter analyze` (No issues), `flutter test` (+20 passed), built debug APK, installed & launched on `CPH2613` (`ca829b23`).
 - **2026-12-29 (Slice 2.1):** Implemented Drift `CheckIns` table & `CheckInDao`, generated `.g.dart` outputs, `CheckInRepository`, `AppSettings`, `SettingsRepository`, and `TodayDateKeyNotifier` midnight rollover. Verified `flutter analyze` (No issues) and `flutter test` (+26 passed).
 - **2026-12-29 (Slice 2.2):** Implemented 3-page `OnboardingScreen` with `PauseIllustration`, `DayArcBellIllustration`, static mood-gradient mock thread, `SharedPreferences` + live `AppSettings` theme wiring, midnight resume refresh, and `onboardingComplete` routing gate. Fixed compact-viewport overflow via scroll-safe `LayoutBuilder`. Verified `flutter analyze` (No issues) and `flutter test` (+28 passed).
+- **2026-12-29 (Slice 2.3):** Implemented `TodayScreen` (empty + reverse-chronological mood-gradient thread, hollow first-of-day ring, no trial badge) and `CheckInScreen` (Create with context-aware prompts + optional mood selector + keyboard-aware `Done`; Edit with tappable time chip, `Save`, and delete confirmation). Fixed Drift close timer cleanup in widget tests. Verified `flutter analyze` (No issues), `flutter test` (+29 passed), and `flutter build apk --debug` (31.6s). `adb` install skipped because `ca829b23` was disconnected.
 
 ---
 
 ## Session Handoff Notes
-- **Slice 2.2** complete. Next: **Phase 2 / Slice 2.3** (`today_screen.dart`, `checkin_screen.dart` create/edit/delete, then install & test on `CPH2613`).
+- **Phase 2 complete** (`d18aff1`, `c90d751`, Slice 2.3). Recommended: `/compact` or fresh session before starting **Phase 3 / Slice 3.1** (`review_screen.dart` + `hourly_timeline_strip.dart` + `mood_distribution_bar.dart`). Reconnect `CPH2613` over USB to install the latest APK.
 - Remember: ask before adding any package not already listed in `SPEC.md §6.2`.
