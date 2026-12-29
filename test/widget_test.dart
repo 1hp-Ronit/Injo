@@ -1,30 +1,54 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:injo/main.dart';
+import 'package:injo/app.dart';
+import 'package:injo/core/theme/theme_presets.dart';
+import 'package:injo/core/widgets/injo_switch.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('4-tab shell switches cleanly across tabs', (tester) async {
+    await tester.pumpWidget(const ProviderScope(child: InjoApp()));
+    await tester.pumpAndSettle();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(
+      find.text('No check-ins yet today. Pause, and note how you start.'),
+      findsOneWidget,
+    );
+    expect(find.text('Check in'), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    await tester.tap(find.text('Review'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your day'), findsOneWidget);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.text('History'));
+    await tester.pumpAndSettle();
+    expect(find.text('No earlier check-ins yet.'), findsOneWidget);
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsWidgets);
+  });
+
+  testWidgets('InjoSwitch toggles value on tap', (tester) async {
+    var value = false;
+    final dark = ThemePresets.byId(ThemePresetId.paper).dark;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: dark.toThemeData(),
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => InjoSwitch(
+              value: value,
+              semanticLabel: 'Start of day',
+              onChanged: (next) => setState(() => value = next),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(InjoSwitch));
+    await tester.pumpAndSettle();
+    expect(value, isTrue);
   });
 }
