@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../../features/checkin/checkin_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
+import '../../features/review/review_screen.dart';
 import '../../features/today/today_screen.dart';
 import '../theme/app_typography.dart';
 import '../theme/injo_palette.dart';
@@ -30,6 +31,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           entryId: state.pathParameters['id'],
         ),
       ),
+      GoRoute(
+        path: '/review/:date',
+        builder: (context, state) => ReviewScreen(
+          dateKey: state.pathParameters['date'],
+        ),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return _InjoShellScaffold(navigationShell: navigationShell);
@@ -47,10 +54,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/review',
-                builder: (context, state) => const _PlaceholderSimpleScreen(
-                  title: 'Your day',
-                  emptyText: 'No check-ins to review yet today.',
-                ),
+                builder: (context, state) => const ReviewScreen(),
               ),
             ],
           ),
