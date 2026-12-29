@@ -19,8 +19,8 @@
 | 3 | 3.1 | Review screen (`Your day` & `/review/:date`) | `[x]` Done | `523e73b` | Continuous gradient timeline, soft-blended mood bar, 31/31 tests, installed on `CPH2613` |
 | 3 | 3.2 | History screen | `[x]` Done | `75d0c95` | Grouped past days, tap header -> `/review/:date`, tap entry -> edit, 32/32 tests |
 | 4 | 4.1 | Settings Appearance & Custom theme sheet | `[x]` Done | `083122c` | `System`/`Light`/`Dark`, 10+`Custom` swatches, HSV/hex live preview sheet, 33/33 tests |
-| 4 | 4.2 | Reminders, notifications & Markdown export | `[x]` Done | *(this commit)* | `ReminderPlanner`, `NotificationService`, boot receiver, interval chips, `.md` export, 38/38 tests |
-| 5 | 5.1 | Full verification, emulator smoke test & polish | `[x]` Done | *(this commit)* | `flutter analyze` clean, 38/38 tests, debug APK built & installed on `CPH2613` via `adb` |
+| 4 | 4.2 | Reminders, notifications & Markdown export | `[x]` Done | `e3b2e27` | `ReminderPlanner`, `NotificationService`, boot receiver, interval chips, `.md` export, 38/38 tests |
+| 5 | 5.1 | Full verification, emulator smoke test & polish | `[x]` Done | `e3b2e27` | `flutter analyze` clean, 38/38 tests, debug APK built & installed on `CPH2613` via `adb` |
 
 Status key: `[ ]` Pending · `[~]` In progress · `[x]` Done (tested, committed, pushed) · `[!]` Blocked
 
@@ -48,6 +48,7 @@ Status key: `[ ]` Pending · `[~]` In progress · `[x]` Done (tested, committed,
 - **2026-12-29 (Slice 3.2):** Implemented `HistoryScreen` (empty state + lazy reverse-chronological date groups, tappable headers pushing `/review/:date`, inline mood-gradient threads with tap-to-edit). Verified `flutter analyze` (No issues) and `flutter test` (+32 passed).
 - **2026-12-29 (Slice 4.1):** Implemented `SettingsScreen` Appearance section, `ModeSegmentedControl`, `ThemeSwatchPicker` (10 presets + `Custom`), and `CustomThemeSheet` (`useRootNavigator: true`, Dark/Light tabs, HSV picker, hex input, live gradient preview, contrast hint, Reset). Verified `flutter analyze` (No issues) and `settings_appearance_test.dart` (33/33 total).
 - **2026-12-29 (Slice 4.2 & 5.1):** Added `RECEIVE_BOOT_COMPLETED` + notification receivers in `AndroidManifest.xml`, `ReminderPlanner`, `NotificationService` (`inexactAllowWhileIdle`, deep-link payloads, `openAppNotificationSettings()`), `MarkdownExportService` (`share_plus`), `Your day` time pickers, expanding `60/90/120/180 min` interval chips, and rescheduling hooks on onboarding and check-in save/delete. Verified `flutter analyze` (No issues), `flutter test` (+38 passed), built `app-debug.apk` (54.0s), and installed/launched on `CPH2613` (`ca829b23`, `--no-streaming`).
+- **2026-12-29 (Settings About):** Fetched GitHub info (`1hp-Ronit` — Ronit Kumar, Pune, bio) and added offline-first `About` section at the bottom of `SettingsScreen` with copy-to-clipboard GitHub/repo links (no extra packages or runtime network calls). Fixed lazy `ListView` switch finder in `services_test.dart` (`last`). Verified `flutter analyze` (No issues), `services_test.dart` (5/5), rebuilt `app-debug.apk` (21.3s), and installed/launched on `CPH2613`.
 
 ---
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_typography.dart';
@@ -87,6 +88,19 @@ class SettingsScreen extends ConsumerWidget {
         const SnackBar(
           content: Text('No check-ins yet to export.'),
         ),
+      );
+    }
+  }
+
+  Future<void> _copyLink(
+    BuildContext context, {
+    required String label,
+    required String url,
+  }) async {
+    await Clipboard.setData(ClipboardData(text: url));
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Copied $label link')),
       );
     }
   }
@@ -266,6 +280,50 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
         ),
+        const SizedBox(height: 30),
+        const _SectionHeader(label: 'About'),
+        const SizedBox(height: 16),
+        Text(
+          'Ronit Kumar',
+          style: AppTypography.rowTitle(palette.textPrimary),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          '@1hp-Ronit · Pune, Maharashtra',
+          style: AppTypography.helper(palette.textSecondary),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Flutter & AI/ML dev · Building intelligent mobile apps · CS @ AIT Pune',
+          style: AppTypography.helper(palette.textSecondary),
+        ),
+        const SizedBox(height: 14),
+        _AboutLinkRow(
+          label: 'GitHub',
+          value: 'github.com/1hp-Ronit',
+          onTap: () => _copyLink(
+            context,
+            label: 'GitHub',
+            url: 'https://github.com/1hp-Ronit',
+          ),
+        ),
+        const SizedBox(height: 8),
+        _AboutLinkRow(
+          label: 'Source code',
+          value: 'github.com/1hp-Ronit/Injo',
+          onTap: () => _copyLink(
+            context,
+            label: 'repository',
+            url: 'https://github.com/1hp-Ronit/Injo',
+          ),
+        ),
+        const SizedBox(height: 18),
+        Text(
+          'Injo 1.0.0 · Offline-first',
+          style: AppTypography.helper(palette.textSecondary).copyWith(
+            fontSize: 12.5,
+          ),
+        ),
       ],
     );
   }
@@ -363,6 +421,58 @@ class _ReminderToggleRow extends StatelessWidget {
           onChanged: onChanged,
         ),
       ],
+    );
+  }
+}
+
+class _AboutLinkRow extends StatelessWidget {
+  const _AboutLinkRow({
+    required this.label,
+    required this.value,
+    required this.onTap,
+  });
+
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.injoPalette;
+    return Semantics(
+      button: true,
+      label: 'Copy $label link',
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(
+            children: [
+              Text(
+                label,
+                style: AppTypography.helper(palette.textPrimary)
+                    .copyWith(fontSize: 14.5, fontWeight: FontWeight.w500),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  value,
+                  textAlign: TextAlign.right,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.helper(palette.textSecondary),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Icon(
+                Icons.copy_rounded,
+                size: 14,
+                color: palette.textSecondary,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

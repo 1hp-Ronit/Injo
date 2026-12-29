@@ -147,7 +147,7 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
-    final intervalSwitch = find.byType(InjoSwitch).at(2);
+    final intervalSwitch = find.byType(InjoSwitch).last;
     await tester.ensureVisible(intervalSwitch);
     await tester.pumpAndSettle();
     await tester.tap(intervalSwitch);
@@ -167,6 +167,16 @@ void main() {
     await tester.tap(find.text('Export journal'));
     await tester.pumpAndSettle();
     expect(find.text('No check-ins yet to export.'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Ronit Kumar'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('About'), findsOneWidget);
+    expect(find.text('Ronit Kumar'), findsOneWidget);
+    expect(find.text('github.com/1hp-Ronit'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 10));
