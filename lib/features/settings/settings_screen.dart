@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/theme/app_typography.dart';
 import '../../core/theme/injo_palette.dart';
@@ -92,16 +93,25 @@ class SettingsScreen extends ConsumerWidget {
     }
   }
 
-  Future<void> _copyLink(
+  Future<void> _openLink(
     BuildContext context, {
     required String label,
     required String url,
   }) async {
-    await Clipboard.setData(ClipboardData(text: url));
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Copied $label link')),
-      );
+    final uri = Uri.parse(url);
+    var launched = false;
+    try {
+      launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      launched = false;
+    }
+    if (!launched && context.mounted) {
+      await Clipboard.setData(ClipboardData(text: url));
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not open browser — copied $label link')),
+        );
+      }
     }
   }
 
@@ -301,7 +311,7 @@ class SettingsScreen extends ConsumerWidget {
         _AboutLinkRow(
           label: 'GitHub',
           value: 'github.com/1hp-Ronit',
-          onTap: () => _copyLink(
+          onTap: () => _openLink(
             context,
             label: 'GitHub',
             url: 'https://github.com/1hp-Ronit',
@@ -311,7 +321,7 @@ class SettingsScreen extends ConsumerWidget {
         _AboutLinkRow(
           label: 'Source code',
           value: 'github.com/1hp-Ronit/Injo',
-          onTap: () => _copyLink(
+          onTap: () => _openLink(
             context,
             label: 'repository',
             url: 'https://github.com/1hp-Ronit/Injo',
@@ -440,8 +450,8 @@ class _AboutLinkRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.injoPalette;
     return Semantics(
-      button: true,
-      label: 'Copy $label link',
+      link: true,
+      label: 'Open $label',
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(8),
@@ -460,14 +470,17 @@ class _AboutLinkRow extends StatelessWidget {
                   value,
                   textAlign: TextAlign.right,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.helper(palette.textSecondary),
+                  style: AppTypography.helper(palette.accent).copyWith(
+                    decoration: TextDecoration.underline,
+                    decorationColor: palette.accent.withValues(alpha: 0.65),
+                  ),
                 ),
               ),
               const SizedBox(width: 6),
               Icon(
-                Icons.copy_rounded,
+                Icons.open_in_new_rounded,
                 size: 14,
-                color: palette.textSecondary,
+                color: palette.accent,
               ),
             ],
           ),
