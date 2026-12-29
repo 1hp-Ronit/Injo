@@ -15,7 +15,7 @@
 | 1 | 1.2 | Core widgets, mood gradient utility & shell | `[x]` Done | `5b4cad7` | 20/20 tests, debug APK built, installed & launched on `CPH2613` via `adb` |
 | 2 | 2.1 | Local data layer & repositories | `[x]` Done | `d18aff1` | Drift DB/DAO + codegen, `SettingsRepository`, midnight-rollover provider, 26/26 tests |
 | 2 | 2.2 | Onboarding flow (3 pages) | `[x]` Done | `c90d751` | 3-page `PageView`, custom painters, mock gradient thread, 28/28 tests |
-| 2 | 2.3 | Today screen & Check-in composer (CRUD) | `[x]` Done | *(this commit)* | 29/29 tests, debug APK built (31.6s); `adb` install skipped (`ca829b23` disconnected) |
+| 2 | 2.3 | Today screen & Check-in composer (CRUD) | `[x]` Done | `996ee5d` | 29/29 tests, debug APK built (31.6s); `adb` install skipped (`ca829b23` disconnected) |
 | 3 | 3.1 | Review screen (`Your day` & `/review/:date`) | `[ ]` Pending | — | Ready to start |
 | 3 | 3.2 | History screen | `[ ]` Pending | — | Not started |
 | 4 | 4.1 | Settings Appearance & Custom theme sheet | `[ ]` Pending | — | Not started |
@@ -43,6 +43,7 @@ Status key: `[ ]` Pending · `[~]` In progress · `[x]` Done (tested, committed,
 - **2026-12-29 (Slice 2.1):** Implemented Drift `CheckIns` table & `CheckInDao`, generated `.g.dart` outputs, `CheckInRepository`, `AppSettings`, `SettingsRepository`, and `TodayDateKeyNotifier` midnight rollover. Verified `flutter analyze` (No issues) and `flutter test` (+26 passed).
 - **2026-12-29 (Slice 2.2):** Implemented 3-page `OnboardingScreen` with `PauseIllustration`, `DayArcBellIllustration`, static mood-gradient mock thread, `SharedPreferences` + live `AppSettings` theme wiring, midnight resume refresh, and `onboardingComplete` routing gate. Fixed compact-viewport overflow via scroll-safe `LayoutBuilder`. Verified `flutter analyze` (No issues) and `flutter test` (+28 passed).
 - **2026-12-29 (Slice 2.3):** Implemented `TodayScreen` (empty + reverse-chronological mood-gradient thread, hollow first-of-day ring, no trial badge) and `CheckInScreen` (Create with context-aware prompts + optional mood selector + keyboard-aware `Done`; Edit with tappable time chip, `Save`, and delete confirmation). Fixed Drift close timer cleanup in widget tests. Verified `flutter analyze` (No issues), `flutter test` (+29 passed), and `flutter build apk --debug` (31.6s). `adb` install skipped because `ca829b23` was disconnected.
+- **2026-12-29 (Branding):** Replaced Android legacy & adaptive launcher icons with cropped `Design/Logo.png` (tight `320×320` legacy crop; `560×560` optically centered adaptive foreground verified unclipped inside circular mask).
 
 ---
 
