@@ -1,17 +1,8 @@
-# injo
+# Injo
 
-Minimal offline-first interstitial journaling app
+Minimal offline-first check-in journaling app for Android.
 
-## Getting Started
-
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- **Quick check-ins:** Write a short note between tasks with an optional 5-point mood.
+- **Mood gradients:** Node colors blend across vertical threads (`Today` & `History`) and a continuous horizontal timeline (`Review`).
+- **Themes:** 10 curated Light/Dark presets plus a custom Dark/Light accent + background color scheme picker.
+- **Reminders & privacy:** Gentle local notifications, zero accounts/paywall/network calls, and Markdown export & import.

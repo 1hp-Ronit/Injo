@@ -9,7 +9,7 @@
 
 ## 1. Product Overview
 
-**Injo** is a minimal, free, offline-first **interstitial journaling** app — **no accounts, no cloud sync, no paywall, and no trial gating**. Between tasks, users pause briefly, tap **Check in**, write a line or two about how the last thing went and what comes next, and optionally pick a mood on a 5-point scale.
+**Injo** is a minimal, free, offline-first **check-in journaling** app — **no accounts, no cloud sync, no paywall, and no trial gating**. Between tasks, users pause briefly, tap **Check in**, write a line or two about how the last thing went and what comes next, and optionally pick a mood on a 5-point scale.
 
 Check-ins form a reverse-chronological thread on **Today** connected by a **mood-driven linear gradient**, giving an at-a-glance sense of how mood shifted throughout the day. **Review** plots those transitions horizontally over time with a blended mood bar, **History** archives past days with tap-to-review headers, and **Settings** provides 10 curated Light/Dark themes, a full custom Accent + Background scheme picker, gentle local reminders, and Markdown export.
 
@@ -201,7 +201,7 @@ Shown once on first launch (`onboardingComplete == false`). `PageView` with anch
 1. **Page 1 — "Pause between tasks."**
    - Top-right: `Skip` text button (`textSecondary`).
    - Serif headline: `Pause between tasks.`
-   - Body: `Interstitial journaling is a short note in the gaps of your day: how the last thing went, and what comes next. A few seconds that help you switch on purpose.`
+   - Body: `Take a short note in the gaps of your day: how the last thing went, and what comes next. A few seconds that help you switch on purpose.`
    - `CustomPainter` illustration: Two rounded note cards connected by a line interrupted by a centered hollow circle node.
    - Dots `● ○ ○` + `Next` pill button.
 2. **Page 2 — "One check-in, a few words."**

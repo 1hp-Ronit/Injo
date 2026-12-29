@@ -112,9 +112,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   _OnboardingPage(
                     headline: 'Pause between tasks.',
                     body:
-                        'Interstitial journaling is a short note in the gaps of '
-                        'your day: how the last thing went, and what comes next. '
-                        'A few seconds that help you switch on purpose.',
+                        'Take a short note in the gaps of your day: how the '
+                        'last thing went, and what comes next. A few seconds '
+                        'that help you switch on purpose.',
                     visual: const Center(child: PauseIllustration()),
                   ),
                   _OnboardingPage(

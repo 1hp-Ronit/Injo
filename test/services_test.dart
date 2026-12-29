@@ -9,6 +9,7 @@ import 'package:injo/data/models/mood.dart';
 import 'package:injo/data/repositories/check_in_repository.dart';
 import 'package:injo/data/repositories/settings_repository.dart';
 import 'package:injo/data/services/markdown_export_service.dart';
+import 'package:injo/data/services/markdown_import_service.dart';
 import 'package:injo/data/services/notification_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -116,6 +117,55 @@ void main() {
       expect(md, contains('## Tuesday, 29 December 2026'));
       expect(md, contains('- **21:37** — Heyy'));
       expect(md, contains('- **21:37** *(Great)* — Hello'));
+    });
+
+    test('MarkdownImportService round-trips, parses 12h/multiline, and dedupes', () async {
+      const exportService = MarkdownExportService();
+      const importService = MarkdownImportService();
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      final repo = CheckInRepository(db.checkInDao);
+
+      final md = exportService.serialize(
+        [
+          CheckInDayGroup(
+            localDate: '2026-12-28',
+            entries: [
+              CheckInEntry(
+                id: 'a',
+                content: 'Line one\nLine two',
+                mood: Mood.good,
+                createdAt: DateTime(2026, 12, 28, 9, 5),
+                localDate: '2026-12-28',
+              ),
+              CheckInEntry(
+                id: 'b',
+                content: 'Quiet break',
+                mood: null,
+                createdAt: DateTime(2026, 12, 28, 14, 30),
+                localDate: '2026-12-28',
+              ),
+            ],
+          ),
+        ],
+        use24Hour: false,
+      );
+
+      final firstRun = await importService.importMarkdown(md, repo);
+      expect(firstRun.imported, 2);
+      expect(firstRun.skipped, 0);
+
+      final rows = await repo.getForDate('2026-12-28');
+      expect(rows.length, 2);
+      expect(rows.first.content, 'Quiet break');
+      expect(rows.first.mood, isNull);
+      expect(rows.last.content, 'Line one\nLine two');
+      expect(rows.last.mood, Mood.good);
+
+      // Re-importing same file skips duplicates
+      final secondRun = await importService.importMarkdown(md, repo);
+      expect(secondRun.imported, 0);
+      expect(secondRun.skipped, 2);
     });
   });
 

@@ -12,6 +12,7 @@ import '../../data/models/app_settings.dart';
 import '../../data/repositories/check_in_repository.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../../data/services/markdown_export_service.dart';
+import '../../data/services/markdown_import_service.dart';
 import '../../data/services/notification_service.dart';
 import 'widgets/custom_theme_sheet.dart';
 import 'widgets/mode_segmented_control.dart';
@@ -90,6 +91,32 @@ class SettingsScreen extends ConsumerWidget {
           content: Text('No check-ins yet to export.'),
         ),
       );
+    }
+  }
+
+  Future<void> _importJournal(BuildContext context, WidgetRef ref) async {
+    final repo = ref.read(checkInRepositoryProvider);
+    try {
+      final result = await ref
+          .read(markdownImportServiceProvider)
+          .pickAndImport(repo);
+      if (result == null || !context.mounted) return;
+      final message = result.imported == 0 && result.skipped == 0
+          ? 'No check-ins found in that file.'
+          : result.skipped == 0
+              ? 'Imported ${result.imported} ${result.imported == 1 ? 'check-in' : 'check-ins'}.'
+              : 'Imported ${result.imported} ${result.imported == 1 ? 'check-in' : 'check-ins'} (${result.skipped} already present).';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not read the selected file.'),
+          ),
+        );
+      }
     }
   }
 
@@ -284,6 +311,28 @@ class SettingsScreen extends ConsumerWidget {
                 const SizedBox(height: 4),
                 Text(
                   'Save all your check-ins as a Markdown file, readable in any notes app.',
+                  style: AppTypography.helper(palette.textSecondary),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        InkWell(
+          onTap: () => _importJournal(context, ref),
+          borderRadius: BorderRadius.circular(10),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Import journal',
+                  style: AppTypography.rowTitle(palette.textPrimary),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Restore check-ins from a Markdown file exported by Injo.',
                   style: AppTypography.helper(palette.textSecondary),
                 ),
               ],
