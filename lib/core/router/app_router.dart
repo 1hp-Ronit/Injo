@@ -7,6 +7,7 @@ import '../../features/checkin/checkin_screen.dart';
 import '../../features/history/history_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
 import '../../features/review/review_screen.dart';
+import '../../features/settings/settings_screen.dart';
 import '../../features/today/today_screen.dart';
 import '../theme/app_typography.dart';
 import '../theme/injo_palette.dart';
@@ -71,10 +72,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/settings',
-                builder: (context, state) => const _PlaceholderSimpleScreen(
-                  title: 'Settings',
-                  emptyText: 'Appearance, reminders & export coming in Phase 4.',
-                ),
+                builder: (context, state) => const SettingsScreen(),
               ),
             ],
           ),
@@ -177,39 +175,6 @@ class _NavTabButton extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _PlaceholderSimpleScreen extends StatelessWidget {
-  const _PlaceholderSimpleScreen({
-    required this.title,
-    required this.emptyText,
-  });
-
-  final String title;
-  final String emptyText;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.injoPalette;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: AppTypography.screenTitle(palette.textPrimary)),
-          Expanded(
-            child: Center(
-              child: Text(
-                emptyText,
-                textAlign: TextAlign.center,
-                style: AppTypography.onboardingBody(palette.textSecondary),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
