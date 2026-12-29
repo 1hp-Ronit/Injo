@@ -1,36 +1,66 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/router/app_router.dart';
-import 'core/theme/theme_presets.dart';
+import 'data/repositories/check_in_repository.dart';
+import 'data/repositories/settings_repository.dart';
 
-class InjoApp extends StatelessWidget {
+class InjoApp extends ConsumerStatefulWidget {
   const InjoApp({super.key});
 
   @override
+  ConsumerState<InjoApp> createState() => _InjoAppState();
+}
+
+class _InjoAppState extends ConsumerState<InjoApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      ref.read(todayDateKeyProvider.notifier).refreshIfChanged();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final paper = ThemePresets.byId(ThemePresetId.paper);
+    final settings = ref.watch(settingsControllerProvider);
+    final router = ref.watch(appRouterProvider);
+    final lightPalette = settings.resolvePalette(Brightness.light);
+    final darkPalette = settings.resolvePalette(Brightness.dark);
 
     return MaterialApp.router(
       title: 'Injo',
       debugShowCheckedModeBanner: false,
-      theme: paper.light.toThemeData(),
-      darkTheme: paper.dark.toThemeData(),
-      themeMode: ThemeMode.system,
+      theme: lightPalette.toThemeData(),
+      darkTheme: darkPalette.toThemeData(),
+      themeMode: settings.themeMode,
       themeAnimationDuration: const Duration(milliseconds: 180),
-      routerConfig: appRouter,
+      routerConfig: router,
       builder: (context, child) {
         final isDark = Theme.of(context).brightness == Brightness.dark;
+        final bg = isDark ? darkPalette.background : lightPalette.background;
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: isDark
               ? SystemUiOverlayStyle.light.copyWith(
                   statusBarColor: Colors.transparent,
-                  systemNavigationBarColor: paper.dark.background,
+                  systemNavigationBarColor: bg,
                   systemNavigationBarIconBrightness: Brightness.light,
                 )
               : SystemUiOverlayStyle.dark.copyWith(
                   statusBarColor: Colors.transparent,
-                  systemNavigationBarColor: paper.light.background,
+                  systemNavigationBarColor: bg,
                   systemNavigationBarIconBrightness: Brightness.dark,
                 ),
           child: child ?? const SizedBox.shrink(),

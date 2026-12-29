@@ -4,10 +4,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:injo/app.dart';
 import 'package:injo/core/theme/theme_presets.dart';
 import 'package:injo/core/widgets/injo_switch.dart';
+import 'package:injo/data/repositories/settings_repository.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets('4-tab shell switches cleanly across tabs', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: InjoApp()));
+    SharedPreferences.setMockInitialValues({'onboardingComplete': true});
+    final prefs = await SharedPreferences.getInstance();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: const InjoApp(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(

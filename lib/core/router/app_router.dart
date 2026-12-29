@@ -1,64 +1,75 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../data/repositories/settings_repository.dart';
+import '../../features/onboarding/onboarding_screen.dart';
 import '../theme/app_typography.dart';
 import '../theme/injo_palette.dart';
 import '../widgets/nav_icons.dart';
 import '../widgets/pill_button.dart';
 
-final appRouter = GoRouter(
-  initialLocation: '/today',
-  routes: [
-    StatefulShellRoute.indexedStack(
-      builder: (context, state, navigationShell) {
-        return _InjoShellScaffold(navigationShell: navigationShell);
-      },
-      branches: [
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: '/today',
-              builder: (context, state) => const _PlaceholderTodayScreen(),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: '/review',
-              builder: (context, state) => const _PlaceholderSimpleScreen(
-                title: 'Your day',
-                emptyText: 'No check-ins to review yet today.',
+final appRouterProvider = Provider<GoRouter>((ref) {
+  final onboardingDone = ref.read(settingsControllerProvider).onboardingComplete;
+
+  return GoRouter(
+    initialLocation: onboardingDone ? '/today' : '/onboarding',
+    routes: [
+      GoRoute(
+        path: '/onboarding',
+        builder: (context, state) => const OnboardingScreen(),
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return _InjoShellScaffold(navigationShell: navigationShell);
+        },
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/today',
+                builder: (context, state) => const _PlaceholderTodayScreen(),
               ),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: '/history',
-              builder: (context, state) => const _PlaceholderSimpleScreen(
-                title: 'History',
-                emptyText: 'No earlier check-ins yet.',
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/review',
+                builder: (context, state) => const _PlaceholderSimpleScreen(
+                  title: 'Your day',
+                  emptyText: 'No check-ins to review yet today.',
+                ),
               ),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: '/settings',
-              builder: (context, state) => const _PlaceholderSimpleScreen(
-                title: 'Settings',
-                emptyText: 'Appearance, reminders & export coming in Phase 4.',
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/history',
+                builder: (context, state) => const _PlaceholderSimpleScreen(
+                  title: 'History',
+                  emptyText: 'No earlier check-ins yet.',
+                ),
               ),
-            ),
-          ],
-        ),
-      ],
-    ),
-  ],
-);
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/settings',
+                builder: (context, state) => const _PlaceholderSimpleScreen(
+                  title: 'Settings',
+                  emptyText: 'Appearance, reminders & export coming in Phase 4.',
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+});
 
 class _InjoShellScaffold extends StatelessWidget {
   const _InjoShellScaffold({required this.navigationShell});

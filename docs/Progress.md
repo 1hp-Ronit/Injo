@@ -1,8 +1,8 @@
 # Injo — Progress Log
 
 **Last updated:** 2026-12-29  
-**Current phase:** Phase 2 in progress — starting **Slice 2.2**  
-**Next up for fresh session:** **Phase 2 / Slice 2.2** — 3-step onboarding flow with custom illustrations and `onboardingComplete` routing gate.
+**Current phase:** Phase 2 in progress — starting **Slice 2.3**  
+**Next up for fresh session:** **Phase 2 / Slice 2.3** — Today thread (mood-gradient nodes + hollow first-of-day ring) and Create/Edit/Delete Check-in composer.
 
 ---
 
@@ -13,9 +13,9 @@
 | 0 | 0.1 | Git setup & Android-only Flutter scaffold | `[x]` Done | `41518d3` | `com.injo.app`, Newsreader+Inter bundled, `flutter_local_notifications ^22.3.3`, analyze/test/APK passed |
 | 1 | 1.1 | Theme engine, 10 presets & contrast guard | `[x]` Done | `526a196` | 10 Light/Dark presets, 5 moods, `CustomThemeBuilder`, 9 theme unit tests passed |
 | 1 | 1.2 | Core widgets, mood gradient utility & shell | `[x]` Done | `5b4cad7` | 20/20 tests, debug APK built, installed & launched on `CPH2613` via `adb` |
-| 2 | 2.1 | Local data layer & repositories | `[x]` Done | *(this commit)* | Drift DB/DAO + codegen, `SettingsRepository`, midnight-rollover provider, 26/26 tests |
-| 2 | 2.2 | Onboarding flow (3 pages) | `[ ]` Pending | — | Ready to start |
-| 2 | 2.3 | Today screen & Check-in composer (CRUD) | `[ ]` Pending | — | Not started |
+| 2 | 2.1 | Local data layer & repositories | `[x]` Done | `d18aff1` | Drift DB/DAO + codegen, `SettingsRepository`, midnight-rollover provider, 26/26 tests |
+| 2 | 2.2 | Onboarding flow (3 pages) | `[x]` Done | *(this commit)* | 3-page `PageView`, custom painters, mock gradient thread, 28/28 tests |
+| 2 | 2.3 | Today screen & Check-in composer (CRUD) | `[ ]` Pending | — | Ready to start |
 | 3 | 3.1 | Review screen (`Your day` & `/review/:date`) | `[ ]` Pending | — | Not started |
 | 3 | 3.2 | History screen | `[ ]` Pending | — | Not started |
 | 4 | 4.1 | Settings Appearance & Custom theme sheet | `[ ]` Pending | — | Not started |
@@ -41,9 +41,10 @@ Status key: `[ ]` Pending · `[~]` In progress · `[x]` Done (tested, committed,
 - **2026-12-29 (Slice 1.1):** Implemented `Mood`, `InjoPalette`, `AppTypography`, `ThemePresets` (10 curated Light/Dark palettes), and `CustomThemeBuilder` (WCAG contrast guard picking whichever of black/white yields higher contrast). Verified `flutter analyze` (No issues) and `flutter test` (+10 passed).
 - **2026-12-29 (Slice 1.2):** Implemented `MoodGradient`, `InjoTimeFormat`, `InjoSwitch`, `PillButton`, `MoodIcon`, `InjoNavIcon`, `TimelineEntryTile`, and 4-tab `StatefulShellRoute.indexedStack` shell (`app_router.dart`, `app.dart`, `main.dart`). Verified `flutter analyze` (No issues), `flutter test` (+20 passed), built debug APK, installed & launched on `CPH2613` (`ca829b23`).
 - **2026-12-29 (Slice 2.1):** Implemented Drift `CheckIns` table & `CheckInDao`, generated `.g.dart` outputs, `CheckInRepository`, `AppSettings`, `SettingsRepository`, and `TodayDateKeyNotifier` midnight rollover. Verified `flutter analyze` (No issues) and `flutter test` (+26 passed).
+- **2026-12-29 (Slice 2.2):** Implemented 3-page `OnboardingScreen` with `PauseIllustration`, `DayArcBellIllustration`, static mood-gradient mock thread, `SharedPreferences` + live `AppSettings` theme wiring, midnight resume refresh, and `onboardingComplete` routing gate. Fixed compact-viewport overflow via scroll-safe `LayoutBuilder`. Verified `flutter analyze` (No issues) and `flutter test` (+28 passed).
 
 ---
 
 ## Session Handoff Notes
-- **Slice 2.1** complete. Next: **Phase 2 / Slice 2.2** (3-page onboarding) and **Slice 2.3** (Today thread + Create/Edit/Delete composer).
+- **Slice 2.2** complete. Next: **Phase 2 / Slice 2.3** (`today_screen.dart`, `checkin_screen.dart` create/edit/delete, then install & test on `CPH2613`).
 - Remember: ask before adding any package not already listed in `SPEC.md §6.2`.
