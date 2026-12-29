@@ -1,8 +1,8 @@
 # Injo — Progress Log
 
 **Last updated:** 2026-12-29  
-**Current phase:** Phase 4 in progress — starting **Slice 4.2**  
-**Next up for fresh session:** **Phase 4 / Slice 4.2** — Local notifications (`inexactAllowWhileIdle`), `Your day` time pickers, interval chips (`60 / 90 / 120 / 180 min`), and Markdown export/share.
+**Current phase:** All Phases 0–5 complete (ready for hands-on device QA & polish tweaks)  
+**Next up for fresh session:** User smoke-test feedback on `CPH2613` (dark/light themes, custom picker, mood gradients, notifications, Markdown export).
 
 ---
 
@@ -18,9 +18,9 @@
 | 2 | 2.3 | Today screen & Check-in composer (CRUD) | `[x]` Done | `996ee5d` | 29/29 tests, debug APK built (31.6s); `adb` install skipped (`ca829b23` disconnected) |
 | 3 | 3.1 | Review screen (`Your day` & `/review/:date`) | `[x]` Done | `523e73b` | Continuous gradient timeline, soft-blended mood bar, 31/31 tests, installed on `CPH2613` |
 | 3 | 3.2 | History screen | `[x]` Done | `75d0c95` | Grouped past days, tap header -> `/review/:date`, tap entry -> edit, 32/32 tests |
-| 4 | 4.1 | Settings Appearance & Custom theme sheet | `[x]` Done | *(this commit)* | `System`/`Light`/`Dark`, 10+`Custom` swatches, HSV/hex live preview sheet, 33/33 tests |
-| 4 | 4.2 | Reminders, notifications & Markdown export | `[ ]` Pending | — | Ready to start |
-| 5 | 5.1 | Full verification, emulator smoke test & polish | `[ ]` Pending | — | Not started |
+| 4 | 4.1 | Settings Appearance & Custom theme sheet | `[x]` Done | `083122c` | `System`/`Light`/`Dark`, 10+`Custom` swatches, HSV/hex live preview sheet, 33/33 tests |
+| 4 | 4.2 | Reminders, notifications & Markdown export | `[x]` Done | *(this commit)* | `ReminderPlanner`, `NotificationService`, boot receiver, interval chips, `.md` export, 38/38 tests |
+| 5 | 5.1 | Full verification, emulator smoke test & polish | `[x]` Done | *(this commit)* | `flutter analyze` clean, 38/38 tests, debug APK built & installed on `CPH2613` via `adb` |
 
 Status key: `[ ]` Pending · `[~]` In progress · `[x]` Done (tested, committed, pushed) · `[!]` Blocked
 
@@ -47,9 +47,10 @@ Status key: `[ ]` Pending · `[~]` In progress · `[x]` Done (tested, committed,
 - **2026-12-29 (Slice 3.1):** Implemented `ReviewScreen`, `HourlyTimelineStrip` (continuous active-hour axis with quarter-hour/hourly ticks & chronological mood gradient), and `MoodDistributionBar` (soft-blended proportional gradient over mood-tagged entries only). Verified `flutter analyze` (No issues) and `flutter test` (+31 passed). Built debug APK and installed on `CPH2613`.
 - **2026-12-29 (Slice 3.2):** Implemented `HistoryScreen` (empty state + lazy reverse-chronological date groups, tappable headers pushing `/review/:date`, inline mood-gradient threads with tap-to-edit). Verified `flutter analyze` (No issues) and `flutter test` (+32 passed).
 - **2026-12-29 (Slice 4.1):** Implemented `SettingsScreen` Appearance section, `ModeSegmentedControl`, `ThemeSwatchPicker` (10 presets + `Custom`), and `CustomThemeSheet` (`useRootNavigator: true`, Dark/Light tabs, HSV picker, hex input, live gradient preview, contrast hint, Reset). Verified `flutter analyze` (No issues) and `settings_appearance_test.dart` (33/33 total).
+- **2026-12-29 (Slice 4.2 & 5.1):** Added `RECEIVE_BOOT_COMPLETED` + notification receivers in `AndroidManifest.xml`, `ReminderPlanner`, `NotificationService` (`inexactAllowWhileIdle`, deep-link payloads, `openAppNotificationSettings()`), `MarkdownExportService` (`share_plus`), `Your day` time pickers, expanding `60/90/120/180 min` interval chips, and rescheduling hooks on onboarding and check-in save/delete. Verified `flutter analyze` (No issues), `flutter test` (+38 passed), built `app-debug.apk` (54.0s), and installed/launched on `CPH2613` (`ca829b23`, `--no-streaming`).
 
 ---
 
 ## Session Handoff Notes
-- **Phase 3 complete** (`523e73b`, Slice 3.2). Recommended: `/compact` or fresh session before starting **Phase 4 / Slice 4.1** (Settings Appearance + Custom Color Scheme sheet) and **Slice 4.2** (Reminders, notifications & Markdown export).
+- **All planned slices complete.** Ready for user QA on `CPH2613` — report any visual/layout/behavior tweaks against `Design/` and we’ll iterate cleanly.
 - Remember: ask before adding any package not already listed in `SPEC.md §6.2`.

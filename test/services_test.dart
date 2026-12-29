@@ -1,0 +1,175 @@
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:injo/app.dart';
+import 'package:injo/core/widgets/injo_switch.dart';
+import 'package:injo/data/db/app_database.dart';
+import 'package:injo/data/models/mood.dart';
+import 'package:injo/data/repositories/check_in_repository.dart';
+import 'package:injo/data/repositories/settings_repository.dart';
+import 'package:injo/data/services/markdown_export_service.dart';
+import 'package:injo/data/services/notification_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _FakeNotificationService extends NotificationService {
+  @override
+  Future<void> initialize({void Function(String payload)? onTapPayload}) async {}
+
+  @override
+  Future<bool> requestPermission() async => true;
+
+  @override
+  Future<void> rescheduleAll({
+    required settings,
+    required repo,
+    DateTime? nowOverride,
+  }) async {}
+}
+
+void main() {
+  group('ReminderPlanner', () {
+    test('start of day skips today if already checked in before cutoff', () {
+      final now = DateTime(2026, 12, 29, 7, 30);
+      final skipped = ReminderPlanner.nextStartOfDayTrigger(
+        now: now,
+        dayStartMinutes: 9 * 60,
+        alreadyCheckedInBeforeStartToday: true,
+      );
+      expect(skipped, DateTime(2026, 12, 30, 9, 0));
+
+      final today = ReminderPlanner.nextStartOfDayTrigger(
+        now: now,
+        dayStartMinutes: 9 * 60,
+        alreadyCheckedInBeforeStartToday: false,
+      );
+      expect(today, DateTime(2026, 12, 29, 9, 0));
+    });
+
+    test('end of day schedules tomorrow once cutoff has passed', () {
+      expect(
+        ReminderPlanner.nextEndOfDayTrigger(
+          now: DateTime(2026, 12, 29, 17, 0),
+          dayEndMinutes: 18 * 60,
+        ),
+        DateTime(2026, 12, 29, 18, 0),
+      );
+      expect(
+        ReminderPlanner.nextEndOfDayTrigger(
+          now: DateTime(2026, 12, 29, 18, 30),
+          dayEndMinutes: 18 * 60,
+        ),
+        DateTime(2026, 12, 30, 18, 0),
+      );
+    });
+
+    test('interval trigger respects [dayStart, dayEnd] window', () {
+      expect(
+        ReminderPlanner.nextIntervalTrigger(
+          now: DateTime(2026, 12, 29, 10, 0),
+          dayStartMinutes: 9 * 60,
+          dayEndMinutes: 18 * 60,
+          intervalMinutes: 90,
+        ),
+        DateTime(2026, 12, 29, 11, 30),
+      );
+      expect(
+        ReminderPlanner.nextIntervalTrigger(
+          now: DateTime(2026, 12, 29, 17, 0),
+          dayStartMinutes: 9 * 60,
+          dayEndMinutes: 18 * 60,
+          intervalMinutes: 90,
+        ),
+        isNull,
+      );
+    });
+  });
+
+  group('MarkdownExportService', () {
+    test('formats headings, timestamps, optional mood, and untagged entries', () {
+      const service = MarkdownExportService();
+      final md = service.serialize(
+        [
+          CheckInDayGroup(
+            localDate: '2026-12-29',
+            entries: [
+              CheckInEntry(
+                id: '2',
+                content: 'Heyy',
+                mood: null,
+                createdAt: DateTime(2026, 12, 29, 21, 37),
+                localDate: '2026-12-29',
+              ),
+              CheckInEntry(
+                id: '1',
+                content: 'Hello',
+                mood: Mood.great,
+                createdAt: DateTime(2026, 12, 29, 21, 37),
+                localDate: '2026-12-29',
+              ),
+            ],
+          ),
+        ],
+        use24Hour: true,
+      );
+      expect(md, contains('# Injo Journal'));
+      expect(md, contains('## Tuesday, 29 December 2026'));
+      expect(md, contains('- **21:37** — Heyy'));
+      expect(md, contains('- **21:37** *(Great)* — Hello'));
+    });
+  });
+
+  testWidgets('Settings interval chips expand and persist, empty export shows SnackBar', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'onboardingComplete': true});
+    final prefs = await SharedPreferences.getInstance();
+    final db = AppDatabase(NativeDatabase.memory());
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          appDatabaseProvider.overrideWithValue(db),
+          notificationServiceProvider.overrideWithValue(_FakeNotificationService()),
+        ],
+        child: const InjoApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Remind me to check in'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    final intervalSwitch = find.byType(InjoSwitch).at(2);
+    await tester.ensureVisible(intervalSwitch);
+    await tester.pumpAndSettle();
+    await tester.tap(intervalSwitch);
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('120 min'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('120 min'));
+    await tester.pumpAndSettle();
+    expect(prefs.getInt('intervalReminderMinutes'), 120);
+
+    await tester.scrollUntilVisible(
+      find.text('Export journal'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Export journal'));
+    await tester.pumpAndSettle();
+    expect(find.text('No check-ins yet to export.'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 10));
+    await db.close();
+  });
+}

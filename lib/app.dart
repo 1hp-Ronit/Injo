@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/router/app_router.dart';
 import 'data/repositories/check_in_repository.dart';
 import 'data/repositories/settings_repository.dart';
+import 'data/services/notification_service.dart';
 
 class InjoApp extends ConsumerStatefulWidget {
   const InjoApp({super.key});
@@ -18,6 +19,23 @@ class _InjoAppState extends ConsumerState<InjoApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _initNotifications();
+    });
+  }
+
+  Future<void> _initNotifications() async {
+    final service = ref.read(notificationServiceProvider);
+    final router = ref.read(appRouterProvider);
+    await service.initialize(
+      onTapPayload: (payload) {
+        if (payload == NotificationService.payloadCheckIn) {
+          router.push('/check-in');
+        } else if (payload == NotificationService.payloadReview) {
+          router.go('/review');
+        }
+      },
+    );
   }
 
   @override

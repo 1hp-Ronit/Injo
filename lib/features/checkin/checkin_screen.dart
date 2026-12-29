@@ -9,6 +9,8 @@ import '../../core/widgets/mood_icon.dart';
 import '../../core/widgets/pill_button.dart';
 import '../../data/models/mood.dart';
 import '../../data/repositories/check_in_repository.dart';
+import '../../data/repositories/settings_repository.dart';
+import '../../data/services/notification_service.dart';
 
 class CheckInScreen extends ConsumerStatefulWidget {
   const CheckInScreen({
@@ -119,6 +121,10 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> {
         );
       }
       widget.onSaved?.call();
+      final settings = ref.read(settingsControllerProvider);
+      await ref
+          .read(notificationServiceProvider)
+          .rescheduleAll(settings: settings, repo: repo);
       if (mounted) context.pop();
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -152,8 +158,13 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> {
     );
     if (confirmed != true || !mounted) return;
     setState(() => _saving = true);
-    await ref.read(checkInRepositoryProvider).delete(existing.id);
+    final repo = ref.read(checkInRepositoryProvider);
+    await repo.delete(existing.id);
     widget.onSaved?.call();
+    final settings = ref.read(settingsControllerProvider);
+    await ref
+        .read(notificationServiceProvider)
+        .rescheduleAll(settings: settings, repo: repo);
     if (mounted) context.pop();
   }
 

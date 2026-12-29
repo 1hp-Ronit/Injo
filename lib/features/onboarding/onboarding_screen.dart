@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -8,7 +7,9 @@ import '../../core/theme/injo_palette.dart';
 import '../../core/widgets/pill_button.dart';
 import '../../core/widgets/timeline_entry_tile.dart';
 import '../../data/models/mood.dart';
+import '../../data/repositories/check_in_repository.dart';
 import '../../data/repositories/settings_repository.dart';
+import '../../data/services/notification_service.dart';
 import 'widgets/day_arc_bell_illustration.dart';
 import 'widgets/pause_illustration.dart';
 
@@ -36,31 +37,27 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     super.dispose();
   }
 
-  Future<void> _finish({bool enableReminders = false}) async {
+    Future<void> _finish({bool enableReminders = false}) async {
     var granted = false;
+    final notificationService = ref.read(notificationServiceProvider);
     if (enableReminders) {
       if (widget.requestNotificationPermission != null) {
         granted = await widget.requestNotificationPermission!();
       } else {
-        granted = await _requestAndroidNotificationPermission();
+        granted = await notificationService.requestPermission();
       }
     }
     await ref
         .read(settingsControllerProvider.notifier)
         .completeOnboarding(enableReminders: enableReminders && granted);
+    if (enableReminders && granted) {
+      await notificationService.rescheduleAll(
+        settings: ref.read(settingsControllerProvider),
+        repo: ref.read(checkInRepositoryProvider),
+      );
+    }
     if (mounted) {
       context.go('/today');
-    }
-  }
-
-  Future<bool> _requestAndroidNotificationPermission() async {
-    try {
-      final plugin = FlutterLocalNotificationsPlugin();
-      final android = plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
-      return await android?.requestNotificationsPermission() ?? false;
-    } catch (_) {
-      return false;
     }
   }
 
