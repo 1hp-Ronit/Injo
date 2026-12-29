@@ -1,7 +1,7 @@
 # Injo — Progress Log
 
 **Last updated:** 2026-12-29  
-**Current phase:** All Phases 0–5 complete (ready for hands-on device QA & polish tweaks)  
+**Current phase:** Released **`v1.0.0`** on GitHub (`Injo-v1.0.0.apk`)  
 **Next up for fresh session:** User smoke-test feedback on `CPH2613` (dark/light themes, custom picker, mood gradients, notifications, Markdown export).
 
 ---
@@ -51,6 +51,7 @@ Status key: `[ ]` Pending · `[~]` In progress · `[x]` Done (tested, committed,
 - **2026-12-29 (Settings About):** Fetched GitHub info (`1hp-Ronit` — Ronit Kumar, Pune, bio) and added offline-first `About` section at the bottom of `SettingsScreen` with copy-to-clipboard GitHub/repo links (no extra packages or runtime network calls). Fixed lazy `ListView` switch finder in `services_test.dart` (`last`). Verified `flutter analyze` (No issues), `services_test.dart` (5/5), rebuilt `app-debug.apk` (21.3s), and installed/launched on `CPH2613`.
 - **2026-12-29 (Clickable links):** Added user-approved `url_launcher ^6.3.3` + Android `https` `<queries>` intent so **GitHub** and **Source code** open directly in the external browser (with clipboard fallback). Verified `flutter analyze` (No issues), `services_test.dart` (5/5), and `app-debug.apk` built (46.4s).
 - **2026-12-29 (Import & copy cleanup):** Removed all “interstitial” wording from `onboarding_screen.dart`, `pubspec.yaml`, `README.md`, and `SPEC.md`. Added zero-dependency `MarkdownImportService` (`MethodChannel` + Android `ACTION_OPEN_DOCUMENT` in `MainActivity.kt`) with 12h/24h parsing, multi-line notes, and duplicate skipping; wired `Import journal` under `Settings → Your data`. Verified `flutter analyze` (No issues), `flutter test` (+39 passed), and `app-debug.apk` built (20.1s).
+- **2026-12-29 (Mascot & Release v1.0.0):** Added transparent dark/light cat mascot PNGs from `Design/Logo.png` to `TodayScreen` (`88×88` empty state, `34×34` populated header). Verified `flutter analyze` (No issues), `flutter test` (+39 passed), built `app-release.apk` (64.3MB), tagged `v1.0.0`, and published GitHub Release `v1.0.0`.
 
 ---
 

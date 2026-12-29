@@ -12,11 +12,16 @@ import '../../data/repositories/check_in_repository.dart';
 class TodayScreen extends ConsumerWidget {
   const TodayScreen({super.key});
 
+  String _mascotAsset(Brightness brightness) => brightness == Brightness.dark
+      ? 'assets/images/injo_mascot_dark.png'
+      : 'assets/images/injo_mascot_light.png';
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final palette = context.injoPalette;
     final use24Hour = InjoTimeFormat.use24Hour(context);
     final entriesAsync = ref.watch(todayCheckInsProvider);
+    final mascotAsset = _mascotAsset(palette.brightness);
 
     return Stack(
       children: [
@@ -35,12 +40,27 @@ class TodayScreen extends ConsumerWidget {
             if (entries.isEmpty) {
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    'No check-ins yet today. Pause, and note how you start.',
-                    style: AppTypography.onboardingBody(palette.textSecondary),
-                  ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Opacity(
+                      opacity: 0.92,
+                      child: Image.asset(
+                        mascotAsset,
+                        width: 88,
+                        height: 88,
+                        filterQuality: FilterQuality.medium,
+                        semanticLabel: 'Injo mascot',
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    Text(
+                      'No check-ins yet today. Pause, and note how you start.',
+                      style: AppTypography.onboardingBody(palette.textSecondary),
+                    ),
+                    const SizedBox(height: 48),
+                  ],
                 ),
               );
             }
@@ -58,12 +78,29 @@ class TodayScreen extends ConsumerWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'Today',
-                          style: AppTypography.timestamp(palette.textSecondary)
-                              .copyWith(fontSize: 15),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              'Today',
+                              style: AppTypography.timestamp(
+                                palette.textSecondary,
+                              ).copyWith(fontSize: 15),
+                            ),
+                            const Spacer(),
+                            Opacity(
+                              opacity: 0.9,
+                              child: Image.asset(
+                                mascotAsset,
+                                width: 34,
+                                height: 34,
+                                filterQuality: FilterQuality.medium,
+                                semanticLabel: 'Injo mascot',
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 6),
                         Divider(
                           height: 1,
                           thickness: 1,
