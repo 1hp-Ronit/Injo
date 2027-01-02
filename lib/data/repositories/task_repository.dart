@@ -27,6 +27,16 @@ class TaskRepository {
     return _dao.watchAllTasks().map((rows) => rows.map(_toItem).toList());
   }
 
+  Stream<int> watchCompletedCountInRange({
+    required String startLocalDate,
+    required String endLocalDate,
+  }) {
+    return _dao.watchCompletedCountInRange(
+      startLocalDate: startLocalDate,
+      endLocalDate: endLocalDate,
+    );
+  }
+
   Future<List<TaskItem>> getAll() async {
     final rows = await _dao.getAllTasks();
     return rows.map(_toItem).toList();
@@ -159,4 +169,12 @@ final taskRepositoryProvider = Provider<TaskRepository>((ref) {
 
 final allTasksProvider = StreamProvider<List<TaskItem>>((ref) {
   return ref.watch(taskRepositoryProvider).watchAll();
+});
+
+final completedTasksCountInRangeProvider =
+    StreamProvider.family<int, ({String start, String end})>((ref, range) {
+  return ref.watch(taskRepositoryProvider).watchCompletedCountInRange(
+        startLocalDate: range.start,
+        endLocalDate: range.end,
+      );
 });

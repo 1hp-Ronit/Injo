@@ -27,6 +27,20 @@ class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
         .watch();
   }
 
+  Stream<int> watchCompletedCountInRange({
+    required String startLocalDate,
+    required String endLocalDate,
+  }) {
+    final query = select(tasks)
+      ..where(
+        (t) =>
+            t.status.equals('completed') &
+            t.completedLocalDate.isBiggerOrEqualValue(startLocalDate) &
+            t.completedLocalDate.isSmallerOrEqualValue(endLocalDate),
+      );
+    return query.watch().map((rows) => rows.length);
+  }
+
   Future<List<Task>> getAllTasks() {
     return (select(tasks)
           ..orderBy([

@@ -129,6 +129,19 @@ class CheckInRepository {
         .map(summarizeCalendarDays);
   }
 
+  Stream<List<CheckInEntry>> watchEntriesInRange({
+    required String startLocalDate,
+    required String endLocalDate,
+  }) {
+    return _dao.watchJournalTables().asyncMap((_) async {
+      final rows = await _dao.getForDateRange(
+        startLocalDate: startLocalDate,
+        endLocalDate: endLocalDate,
+      );
+      return _attachTaskUpdates(rows);
+    });
+  }
+
   Future<Map<String, CalendarDaySummary>> getMonthSummaries({
     required int year,
     required int month,
@@ -567,3 +580,11 @@ final calendarMonthSummariesProvider =
         );
   },
 );
+
+final checkInsInRangeProvider = StreamProvider.family<
+    List<CheckInEntry>, ({String start, String end})>((ref, range) {
+  return ref.watch(checkInRepositoryProvider).watchEntriesInRange(
+        startLocalDate: range.start,
+        endLocalDate: range.end,
+      );
+});

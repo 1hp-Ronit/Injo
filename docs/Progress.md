@@ -2,8 +2,8 @@
 
 **Last updated:** 2027-01-02  
 **Active branch:** `feat/v1.2-review-backup-lock-qol` *(branched from `main` / `v1.1.0`; merge only when approved)*  
-**Current phase:** Phase 7 (v1.2) in progress — **Slice 7.3** done, starting **Slice 7.4**  
-**Next up for fresh session:** **Phase 7 / Slice 7.4** — Weekly & Monthly Review (`Day · Week · Month` toggle, period steppers, daily mood strip, tasks completed).
+**Current phase:** Phase 7 (v1.2) in progress — **Slice 7.4** done, starting **Slice 7.5**  
+**Next up for fresh session:** **Phase 7 / Slice 7.5** — Full `.zip` backup & restore (native Android `ZipOutputStream`/`ZipInputStream` + `BackupService`).
 
 ---
 
@@ -32,9 +32,9 @@
 | 6 | 6.8 | QA polish: image decode fix, declutter, tasks onboarding & About page | `[x]` Done | `7533dd5` | Fixed `decodeFile` bounds bug, removed example clutter, Todos info popup, 4-page onboarding, `/about` w/ bundled GitHub avatar |
 | 7 | 7.1 | Haptics & inline quick-create in `#task` picker | `[x]` Done | `81e004c` | `HapticFeedback.selectionClick()` + inline `+ New task`, analyze clean, test passed |
 | 7 | 7.2 | Swipe-to-delete with lossless Undo SnackBar | `[x]` Done | `4da1613` | Tasks + check-ins `Dismissible`, deferred photo delete, 2/2 undo tests passed |
-| 7 | 7.3 | Day Detail navigation arrows & swipe | `[x]` Done | *(this commit)* | Active-day `PageView` + `‹`/`›` arrows, 4/4 history tests passed |
-| 7 | 7.4 | Weekly & Monthly Review (`Day · Week · Month`) | `[~]` In progress | — | Mood strip, blended bar, tasks completed |
-| 7 | 7.5 | Full `.zip` backup & restore (photos + tasks) | `[ ]` Pending | — | Native Android `ZipOutputStream`/`ZipInputStream` |
+| 7 | 7.3 | Day Detail navigation arrows & swipe | `[x]` Done | `4f3e373` | Active-day `PageView` + `‹`/`›` arrows, 4/4 history tests passed |
+| 7 | 7.4 | Weekly & Monthly Review (`Day · Week · Month`) | `[x]` Done | *(this commit)* | `PeriodMoodStrip`, stat tiles (`check-ins`/`active days`/`tasks done`), 3/3 review tests |
+| 7 | 7.5 | Full `.zip` backup & restore (photos + tasks) | `[~]` In progress | — | Native Android `ZipOutputStream`/`ZipInputStream` |
 | 7 | 7.6 | Biometric / Device PIN App Lock & verification | `[ ]` Pending | — | Native Android `BiometricPrompt` + `KeyguardManager` |
 
 Status key: `[ ]` Pending · `[~]` In progress · `[x]` Done (tested, committed, pushed) · `[!]` Blocked
@@ -79,6 +79,7 @@ Status key: `[ ]` Pending · `[~]` In progress · `[x]` Done (tested, committed,
 - **2027-01-02 (Slice 7.1):** Added `HapticFeedback.selectionClick()` on `InjoSwitch`, mood selection, and `#task` chip/status pill toggles; added inline `+ New task` quick-create row inside `TaskPickerPanel`. Verified `flutter analyze` (No issues) and `checkin_task_picker_test.dart` (2/2 passed).
 - **2027-01-02 (Slice 7.2):** Added `SwipeDeleteBackground`, `TaskRepository.deleteWithSnapshot` / `restoreSnapshot`, `CheckInRepository.restoreEntry`, and end-to-start `Dismissible` swipe-to-delete with lossless Undo SnackBar on `TodosScreen` and `TodayScreen` (deferring photo `.jpg` deletion until SnackBar expires without Undo). Verified `flutter analyze` (No issues) and `swipe_undo_test.dart` (2/2 passed).
 - **2027-01-02 (Slice 7.3):** Added `watchActiveLocalDates()` on `CheckInDao`/`CheckInRepository` and upgraded `DayDetailScreen` (`/day/:date`) to a horizontal `PageView` across active days with `‹` / `›` navigation arrows and live `Review` route tracking. Verified `flutter analyze` (No issues) and `history_calendar_test.dart` + `history_test.dart` (4/4 passed).
+- **2027-01-02 (Slice 7.4):** Added `watchEntriesInRange` / `watchCompletedCountInRange` queries, `PeriodMoodStrip` (7-day mood dot row for Week, vertical bar ribbon for Month), and `Day · Week · Month` segmented toggle on `ReviewScreen` with period steppers, blended mood bar, and `check-ins` / `active days` / `tasks done` stat tiles. Verified `flutter analyze` (No issues) and `review_test.dart` (3/3 passed).
 
 ---
 
