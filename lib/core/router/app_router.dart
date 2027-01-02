@@ -10,6 +10,7 @@ import '../../features/onboarding/onboarding_screen.dart';
 import '../../features/review/review_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/today/today_screen.dart';
+import '../../features/todos/todos_screen.dart';
 import '../theme/app_typography.dart';
 import '../theme/injo_palette.dart';
 import '../widgets/nav_icons.dart';
@@ -70,6 +71,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
+                path: '/todos',
+                builder: (context, state) => const TodosScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
                 path: '/review',
                 builder: (context, state) => const ReviewScreen(),
               ),
@@ -104,6 +113,7 @@ class _InjoShellScaffold extends StatelessWidget {
 
   static const _tabs = [
     (label: 'Today', icon: InjoNavIconType.today),
+    (label: 'Todos', icon: InjoNavIconType.todos),
     (label: 'Review', icon: InjoNavIconType.review),
     (label: 'History', icon: InjoNavIconType.history),
     (label: 'Settings', icon: InjoNavIconType.settings),

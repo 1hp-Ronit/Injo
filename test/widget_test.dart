@@ -11,7 +11,7 @@ import 'package:injo/data/repositories/settings_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('4-tab shell switches cleanly across tabs', (tester) async {
+  testWidgets('5-tab shell switches cleanly across tabs', (tester) async {
     SharedPreferences.setMockInitialValues({'onboardingComplete': true});
     final prefs = await SharedPreferences.getInstance();
     final db = AppDatabase(NativeDatabase.memory());
@@ -32,6 +32,11 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Check in'), findsOneWidget);
+
+    await tester.tap(find.text('Todos'));
+    await tester.pumpAndSettle();
+    expect(find.text('Todos'), findsWidgets);
+    expect(find.text('Add task'), findsOneWidget);
 
     await tester.tap(find.text('Review'));
     await tester.pumpAndSettle();

@@ -93,7 +93,7 @@ class AppTypography {
   static TextStyle navLabel(Color color, {bool active = false}) {
     return TextStyle(
       fontFamily: uiFontFamily,
-      fontSize: 12,
+      fontSize: 11.5,
       fontWeight: active ? FontWeight.w500 : FontWeight.w400,
       height: 1.2,
       color: color,
