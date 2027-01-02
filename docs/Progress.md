@@ -2,8 +2,8 @@
 
 **Last updated:** 2027-01-02  
 **Active branch:** `feat/v1.1-photos-calendar-todos` *(branched from `main` / `v1.0.0`; merge only when approved)*  
-**Current phase:** Phase 6 (v1.1) in progress — **Slice 6.1** done, starting **Slice 6.2**  
-**Next up for fresh session:** **Phase 6 / Slice 6.2** — Native Android `com.injo.app/media_picker` channel (`FileProvider`, `ExifInterface`), `ImageAttachmentService`, and unit tests.
+**Current phase:** Phase 6 (v1.1) in progress — **Slice 6.2** done, starting **Slice 6.3**  
+**Next up for fresh session:** **Phase 6 / Slice 6.3** — Check-in image attachment UI, circular photo punch, and full-screen `ImageViewerScreen`.
 
 ---
 
@@ -22,9 +22,9 @@
 | 4 | 4.1 | Settings Appearance & Custom theme sheet | `[x]` Done | `083122c` | `System`/`Light`/`Dark`, 10+`Custom` swatches, HSV/hex live preview sheet, 33/33 tests |
 | 4 | 4.2 | Reminders, notifications & Markdown export | `[x]` Done | `e3b2e27` | `ReminderPlanner`, `NotificationService`, boot receiver, interval chips, `.md` export, 38/38 tests |
 | 5 | 5.1 | Full verification, emulator smoke test & polish | `[x]` Done | `e3b2e27` | `flutter analyze` clean, 38/38 tests, debug APK built & installed on `CPH2613` via `adb` |
-| 6 | 6.1 | Drift schema v2 migration & task data layer | `[x]` Done | *(this commit)* | Schema v2 (`image_path`, `tasks`, `check_in_task_updates`), atomic migration, recompute, 44/44 tests |
-| 6 | 6.2 | Native Android media picker & camera channel | `[~]` In progress | — | Zero new packages (`FileProvider` + `ExifInterface`) |
-| 6 | 6.3 | Check-in photo, circular punch & image viewer | `[ ]` Pending | — | `InteractiveViewer` + Hero transition |
+| 6 | 6.1 | Drift schema v2 migration & task data layer | `[x]` Done | `669b524` | Schema v2 (`image_path`, `tasks`, `check_in_task_updates`), atomic migration, recompute, 44/44 tests |
+| 6 | 6.2 | Native Android media picker & camera channel | `[x]` Done | *(this commit)* | `com.injo.app/media_picker`, `FileProvider`, `ExifInterface`, 1600px JPEG 85%, +3 unit tests |
+| 6 | 6.3 | Check-in photo, circular punch & image viewer | `[~]` In progress | — | `InteractiveViewer` + Hero transition |
 | 6 | 6.4 | Todos tab & 5-tab navigation shell | `[ ]` Pending | — | `Today · Todos · Review · History · Settings` |
 | 6 | 6.5 | `#task` inline picker & timeline status pills | `[ ]` Pending | — | Multi-task updates per check-in |
 | 6 | 6.6 | History story-style calendar & `/day/:date` | `[ ]` Pending | — | Circular grid + Day Detail + Review link |
@@ -62,6 +62,7 @@ Status key: `[ ]` Pending · `[~]` In progress · `[x]` Done (tested, committed,
 - **2026-12-29 (Mascot & Release v1.0.0):** Added transparent dark/light cat mascot PNGs from `Design/Logo.png` to `TodayScreen` (`88×88` empty state, `34×34` populated header). Verified `flutter analyze` (No issues), `flutter test` (+39 passed), built `app-release.apk` (64.3MB), tagged `v1.0.0`, and published GitHub Release `v1.0.0`.
 - **2027-01-02 (v1.1 Planning):** Created branch `feat/v1.1-photos-calendar-todos` from `main`. Finalized decisions for check-in photos (native Android gallery+camera `MethodChannel`, zero new libs), History story-style circular calendar (`/day/:date` Day Detail + mood rings + photo/number/empty states), and persistent `Todos` tab (`Today · Todos · Review · History · Settings`, status updates exclusively via `#task` in check-ins). Updated `SPEC.md` (v3.0), `AGENTS.md`, `docs/implementationPlan.md` (Phase 6, Slices 6.1–6.7), and `docs/Progress.md`.
 - **2027-01-02 (Slice 6.1):** Bumped Drift schema `1 → 2` (`image_path` on `check_ins`, `tasks`, `check_in_task_updates` with `ON DELETE CASCADE` & `PRAGMA foreign_keys = ON`, atomic non-destructive `onUpgrade`). Added `TaskStatus`/`TaskItem`/`CheckInTaskUpdateItem`, `TaskDao`, `TaskRepository`, calendar month summaries & earliest-date queries, and canonical task-status recomputation on create/edit/delete. Verified `flutter analyze` (No issues) and `flutter test` (**44/44 passed**, including raw v1→v2 SQLite migration test).
+- **2027-01-02 (Slice 6.2):** Added native Android `com.injo.app/media_picker` (`ACTION_OPEN_DOCUMENT` gallery + `ACTION_IMAGE_CAPTURE` with `FileProvider` and zero `CAMERA` permission), background-thread `inJustDecodeBounds` downsample (`<= 1600 px`), `ExifInterface` rotation, JPEG `85%` storage in `filesDir/checkin_images/<uuid>.jpg`, and `ImageAttachmentService` (+ safe orphan deletion). Verified `flutter analyze` (No issues) and `image_attachment_service_test.dart` (3/3 passed).
 
 ---
 
