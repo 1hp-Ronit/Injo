@@ -40,6 +40,9 @@ class MarkdownImportService {
   static final RegExp _entryRegex = RegExp(
     r'^-\s+\*\*(.+?)\*\*(?:\s+\*\((.+?)\)\*)?\s+[—–-]\s+(.*)$',
   );
+  static final RegExp _metadataLineRegex = RegExp(
+    r'^-\s+\*(?:Task|Image):\*',
+  );
 
   List<ParsedImportEntry> parse(String markdown) {
     final lines = markdown.replaceAll('\r\n', '\n').split('\n');
@@ -104,8 +107,12 @@ class MarkdownImportService {
 
       if (pendingTimeText != null) {
         if (rawLine.startsWith('  ')) {
+          final indented = rawLine.substring(2);
+          if (_metadataLineRegex.hasMatch(indented.trimLeft())) {
+            continue;
+          }
           pendingContent.writeln();
-          pendingContent.write(rawLine.substring(2));
+          pendingContent.write(indented);
         } else if (line.trim().isEmpty) {
           flushPending();
         }

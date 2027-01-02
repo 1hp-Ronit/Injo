@@ -2,8 +2,8 @@
 
 **Last updated:** 2027-01-02  
 **Active branch:** `feat/v1.1-photos-calendar-todos` *(branched from `main` / `v1.0.0`; merge only when approved)*  
-**Current phase:** Phase 6 (v1.1) in progress — **Slice 6.6** done, starting **Slice 6.7**  
-**Next up for fresh session:** **Phase 6 / Slice 6.7** — Markdown export/import v2 metadata compatibility, full verification, and debug APK build.
+**Current phase:** Phase 6 (v1.1) **complete** on `feat/v1.1-photos-calendar-todos` — awaiting user approval before merging into `main`  
+**Next up for fresh session:** User QA on `CPH2613`; once approved, merge `feat/v1.1-photos-calendar-todos` into `main`, update `README.md`, and release `v1.1.0`.
 
 ---
 
@@ -27,8 +27,8 @@
 | 6 | 6.3 | Check-in photo, circular punch & image viewer | `[x]` Done | `2ce1f28` | `ImageViewerScreen` (`InteractiveViewer`+Hero), circular punch, orphan cleanup, 49/49 tests |
 | 6 | 6.4 | Todos tab & 5-tab navigation shell | `[x]` Done | `ff8772f` | `Today · Todos · Review · History · Settings`, read-only status sections, 51/51 tests |
 | 6 | 6.5 | `#task` inline picker & timeline status pills | `[x]` Done | `b607844` | `#task` token + chip, multi-task updates, empty-text+task submit, pills, 52/52 tests |
-| 6 | 6.6 | History story-style calendar & `/day/:date` | `[x]` Done | *(this commit)* | Swipeable circular calendar, dots/`X / Y` pill, `DayDetailScreen`, 54/54 tests |
-| 6 | 6.7 | Markdown v2 metadata & full v1.1 verification | `[~]` In progress | — | Merge to `main` only after user approval |
+| 6 | 6.6 | History story-style calendar & `/day/:date` | `[x]` Done | `5acac70` | Swipeable circular calendar, dots/`X / Y` pill, `DayDetailScreen`, 54/54 tests |
+| 6 | 6.7 | Markdown v2 metadata & full v1.1 verification | `[x]` Done | *(this commit)* | v2 export/import metadata, 55/55 tests, debug APK built (23.7s), installed on `CPH2613` |
 
 Status key: `[ ]` Pending · `[~]` In progress · `[x]` Done (tested, committed, pushed) · `[!]` Blocked
 
@@ -67,6 +67,7 @@ Status key: `[ ]` Pending · `[~]` In progress · `[x]` Done (tested, committed,
 - **2027-01-02 (Slice 6.4):** Added `InjoNavIconType.todos`, expanded shell to 5 tabs (`Today · Todos · Review · History · Settings`, compact `11.5 sp` labels), and built `TodosScreen` (`In progress`, `To do`, `Completed today`, collapsible `Earlier completed`, zero direct checkboxes) + `TaskEditorSheet` (add/rename/delete + `#task` hint). Verified `flutter analyze` (No issues) and `flutter test` (**51/51 passed**).
 - **2027-01-02 (Slice 6.5):** Added `TaskStatusPills`, `TaskPickerPanel`, `#task` token detection + manual `#task` chip in `CheckInScreen` (multi-task `In progress`/`Done` toggles, removable staged pills, submit enabled with text or `>= 1` staged task update), and timeline status pills on `TodayScreen`. Verified `flutter analyze` (No issues) and `flutter test` (**52/52 passed**, including edit/delete status reversion).
 - **2027-01-02 (Slice 6.6):** Replaced scrolling History list with swipeable story-archive-style circular calendar (`CalendarMonthPage`, `MMMM yyyy`, `Sun`–`Sat`, photo+mood ring / elevated number+mood ring / faint empty day / today highlight, bottom dots or `X / Y` pill for `>12` months) and `/day/:date` `DayDetailScreen` (thread, photo punches, task pills, `Review` shortcut). Added `excludeSemantics: true` on day cells for crisp accessibility. Verified `flutter analyze` (No issues) and `flutter test` (**54/54 passed**).
+- **2027-01-02 (Slice 6.7):** Updated `MarkdownExportService` to emit optional indented `- *Task:* ...` and ``- *Image:* `...` `` lines (and handle task-only empty notes cleanly), and updated `MarkdownImportService` to ignore those metadata lines without polluting imported notes (keeping v1 `.md` compatibility). Verified `flutter analyze` (No issues), `flutter test` (**55/55 passed**), and `flutter build apk --debug` (23.7s). Ready for hands-on QA on `CPH2613` (`ca829b23`); **do not merge to `main` until approved**.
 
 ---
 
