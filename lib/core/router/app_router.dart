@@ -4,11 +4,15 @@ import 'package:go_router/go_router.dart';
 
 import '../../data/repositories/settings_repository.dart';
 import '../../features/checkin/checkin_screen.dart';
+import '../../features/checkin/widgets/image_viewer_screen.dart';
+import '../../features/history/day_detail_screen.dart';
 import '../../features/history/history_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
 import '../../features/review/review_screen.dart';
+import '../../features/settings/about_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/today/today_screen.dart';
+import '../../features/todos/todos_screen.dart';
 import '../theme/app_typography.dart';
 import '../theme/injo_palette.dart';
 import '../widgets/nav_icons.dart';
@@ -34,10 +38,34 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
+        path: '/about',
+        builder: (context, state) => const AboutScreen(),
+      ),
+      GoRoute(
+        path: '/day/:date',
+        builder: (context, state) => DayDetailScreen(
+          dateKey: state.pathParameters['date']!,
+        ),
+      ),
+      GoRoute(
         path: '/review/:date',
         builder: (context, state) => ReviewScreen(
           dateKey: state.pathParameters['date'],
         ),
+      ),
+      GoRoute(
+        path: '/image-viewer',
+        pageBuilder: (context, state) {
+          final args = state.extra as ImageViewerArgs;
+          return CustomTransitionPage<void>(
+            key: state.pageKey,
+            opaque: false,
+            child: ImageViewerScreen(args: args),
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) =>
+                    FadeTransition(opacity: animation, child: child),
+          );
+        },
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
@@ -49,6 +77,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/today',
                 builder: (context, state) => const TodayScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/todos',
+                builder: (context, state) => const TodosScreen(),
               ),
             ],
           ),
@@ -89,6 +125,7 @@ class _InjoShellScaffold extends StatelessWidget {
 
   static const _tabs = [
     (label: 'Today', icon: InjoNavIconType.today),
+    (label: 'Todos', icon: InjoNavIconType.todos),
     (label: 'Review', icon: InjoNavIconType.review),
     (label: 'History', icon: InjoNavIconType.history),
     (label: 'Settings', icon: InjoNavIconType.settings),

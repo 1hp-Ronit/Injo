@@ -1,4 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+
+import '../theme/injo_palette.dart';
 
 class TimelineEntryTile extends StatelessWidget {
   const TimelineEntryTile({
@@ -12,6 +16,10 @@ class TimelineEntryTile extends StatelessWidget {
     this.onTap,
     this.textColor,
     this.timestampColor,
+    this.imagePath,
+    this.imageHeroTag,
+    this.onImageTap,
+    this.footer,
   });
 
   final String timestamp;
@@ -31,57 +39,122 @@ class TimelineEntryTile extends StatelessWidget {
   final Color? textColor;
   final Color? timestampColor;
 
+  /// Optional local photo displayed as a circular punch on the right.
+  final String? imagePath;
+  final String? imageHeroTag;
+  final VoidCallback? onImageTap;
+
+  /// Optional compact slot rendered below entry text (e.g. task status pills).
+  final Widget? footer;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final palette = context.injoPalette;
     final effectiveText = textColor ?? theme.colorScheme.onSurface;
     final effectiveTimestamp =
         timestampColor ?? theme.colorScheme.onSurfaceVariant;
+    final hasImage = imagePath != null && imagePath!.trim().isNotEmpty;
+    final ringColor =
+        Color.lerp(palette.divider, nodeColor, 0.35) ?? palette.divider;
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(
-              width: 20,
-              child: CustomPaint(
-                painter: _TimelineRailPainter(
-                  nodeColor: nodeColor,
-                  isHollow: isFirstOfDay,
-                  upperColor: upperColor,
-                  lowerColor: lowerColor,
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    width: 20,
+                    child: CustomPaint(
+                      painter: _TimelineRailPainter(
+                        nodeColor: nodeColor,
+                        isHollow: isFirstOfDay,
+                        upperColor: upperColor,
+                        lowerColor: lowerColor,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 2, bottom: 20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            timestamp,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: effectiveTimestamp,
+                            ),
+                          ),
+                          if (text.isNotEmpty) ...[
+                            const SizedBox(height: 5),
+                            Text(
+                              text,
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                color: effectiveText,
+                              ),
+                            ),
+                          ],
+                          if (footer != null) ...[
+                            const SizedBox(height: 8),
+                            footer!,
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (hasImage)
+            Padding(
+              padding: const EdgeInsets.only(left: 14, top: 8, bottom: 20),
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: Semantics(
+                  button: true,
+                  label: 'View attached photo',
+                  child: GestureDetector(
+                    onTap: onImageTap,
+                    child: Hero(
+                      tag: imageHeroTag ?? imagePath!,
+                      child: Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: ringColor, width: 1),
+                          color: palette.surfaceElevated,
+                        ),
+                        child: ClipOval(
+                          child: Image.file(
+                            File(imagePath!),
+                            width: 48,
+                            height: 48,
+                            fit: BoxFit.cover,
+                            cacheWidth: 160,
+                            errorBuilder: (context, error, stackTrace) => Icon(
+                              Icons.photo_outlined,
+                              size: 20,
+                              color: palette.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(top: 2, bottom: 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      timestamp,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: effectiveTimestamp,
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      text,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        color: effectiveText,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
+        ],
       ),
     );
   }

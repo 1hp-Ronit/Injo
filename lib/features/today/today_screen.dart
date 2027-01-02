@@ -6,8 +6,10 @@ import '../../core/theme/app_typography.dart';
 import '../../core/theme/injo_palette.dart';
 import '../../core/utils/time_format.dart';
 import '../../core/widgets/pill_button.dart';
+import '../../core/widgets/task_status_pills.dart';
 import '../../core/widgets/timeline_entry_tile.dart';
 import '../../data/repositories/check_in_repository.dart';
+import '../checkin/widgets/image_viewer_screen.dart';
 
 class TodayScreen extends ConsumerWidget {
   const TodayScreen({super.key});
@@ -122,6 +124,26 @@ class TodayScreen extends ConsumerWidget {
                             lowerColor: i == entries.length - 1
                                 ? null
                                 : palette.colorForMood(entries[i + 1].mood),
+                            imagePath: entries[i].imagePath,
+                            imageHeroTag: 'entry-photo-${entries[i].id}',
+                            footer: entries[i].taskUpdates.isEmpty
+                                ? null
+                                : TaskStatusPills(
+                                    updates: entries[i].taskUpdates,
+                                  ),
+                            onImageTap: entries[i].imagePath == null
+                                ? null
+                                : () => context.push(
+                                      '/image-viewer',
+                                      extra: ImageViewerArgs(
+                                        imagePath: entries[i].imagePath!,
+                                        heroTag: 'entry-photo-${entries[i].id}',
+                                        caption: InjoTimeFormat.formatTime(
+                                          entries[i].createdAt,
+                                          use24Hour: use24Hour,
+                                        ),
+                                      ),
+                                    ),
                             onTap: () =>
                                 context.push('/check-in/${entries[i].id}'),
                           ),

@@ -4,7 +4,7 @@ import 'app_database.dart';
 
 part 'check_in_dao.g.dart';
 
-@DriftAccessor(tables: [CheckIns])
+@DriftAccessor(tables: [CheckIns, Tasks, CheckInTaskUpdates])
 class CheckInDao extends DatabaseAccessor<AppDatabase> with _$CheckInDaoMixin {
   CheckInDao(super.db);
 
@@ -29,10 +29,80 @@ class CheckInDao extends DatabaseAccessor<AppDatabase> with _$CheckInDaoMixin {
         .watch();
   }
 
+  Stream<void> watchJournalTables() {
+    return customSelect(
+      'SELECT 1',
+      readsFrom: {checkIns, tasks, checkInTaskUpdates},
+    ).watch().map((_) {});
+  }
+
+  Stream<List<CheckIn>> watchForDateRange({
+    required String startLocalDate,
+    required String endLocalDate,
+  }) {
+    return (select(checkIns)
+          ..where(
+            (t) =>
+                t.localDate.isBiggerOrEqualValue(startLocalDate) &
+                t.localDate.isSmallerOrEqualValue(endLocalDate),
+          )
+          ..orderBy([
+            (t) => OrderingTerm.asc(t.localDate),
+            (t) => OrderingTerm.asc(t.createdAt),
+            (t) => OrderingTerm.asc(t.id),
+          ]))
+        .watch();
+  }
+
+  Future<List<CheckIn>> getForDateRange({
+    required String startLocalDate,
+    required String endLocalDate,
+  }) {
+    return (select(checkIns)
+          ..where(
+            (t) =>
+                t.localDate.isBiggerOrEqualValue(startLocalDate) &
+                t.localDate.isSmallerOrEqualValue(endLocalDate),
+          )
+          ..orderBy([
+            (t) => OrderingTerm.asc(t.localDate),
+            (t) => OrderingTerm.asc(t.createdAt),
+            (t) => OrderingTerm.asc(t.id),
+          ]))
+        .get();
+  }
+
+  Stream<String?> watchEarliestLocalDate() {
+    final query = selectOnly(checkIns)
+      ..addColumns([checkIns.localDate])
+      ..orderBy([OrderingTerm.asc(checkIns.localDate)])
+      ..limit(1);
+    return query.map((row) => row.read(checkIns.localDate)).watchSingleOrNull();
+  }
+
+  Future<String?> getEarliestLocalDate() {
+    final query = selectOnly(checkIns)
+      ..addColumns([checkIns.localDate])
+      ..orderBy([OrderingTerm.asc(checkIns.localDate)])
+      ..limit(1);
+    return query.map((row) => row.read(checkIns.localDate)).getSingleOrNull();
+  }
+
   Future<List<CheckIn>> getForDate(String localDate) {
     return (select(checkIns)
           ..where((t) => t.localDate.equals(localDate))
           ..orderBy([
+            (t) => OrderingTerm.desc(t.createdAt),
+            (t) => OrderingTerm.desc(t.id),
+          ]))
+        .get();
+  }
+
+  Future<List<CheckIn>> getBeforeDate(String beforeLocalDate) {
+    return (select(checkIns)
+          ..where((t) => t.localDate.isSmallerThanValue(beforeLocalDate))
+          ..orderBy([
+            (t) => OrderingTerm.desc(t.localDate),
             (t) => OrderingTerm.desc(t.createdAt),
             (t) => OrderingTerm.desc(t.id),
           ]))
@@ -79,6 +149,8 @@ class CheckInDao extends DatabaseAccessor<AppDatabase> with _$CheckInDaoMixin {
     required int createdAt,
     required String localDate,
     required int updatedAt,
+    bool updateImagePath = false,
+    String? imagePath,
   }) {
     return (update(checkIns)..where((t) => t.id.equals(id))).write(
       CheckInsCompanion(
@@ -87,6 +159,7 @@ class CheckInDao extends DatabaseAccessor<AppDatabase> with _$CheckInDaoMixin {
         createdAt: Value(createdAt),
         localDate: Value(localDate),
         updatedAt: Value(updatedAt),
+        imagePath: updateImagePath ? Value(imagePath) : const Value.absent(),
       ),
     );
   }

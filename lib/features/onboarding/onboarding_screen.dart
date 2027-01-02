@@ -12,6 +12,7 @@ import '../../data/repositories/settings_repository.dart';
 import '../../data/services/notification_service.dart';
 import 'widgets/day_arc_bell_illustration.dart';
 import 'widgets/pause_illustration.dart';
+import 'widgets/tasks_illustration.dart';
 
 typedef NotificationPermissionRequester = Future<bool> Function();
 
@@ -62,7 +63,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   void _next() {
-    if (_page < 2) {
+    if (_page < 3) {
       _controller.nextPage(
         duration: const Duration(milliseconds: 240),
         curve: Curves.easeOutCubic,
@@ -85,7 +86,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: Align(
                   alignment: Alignment.centerRight,
-                  child: _page < 2
+                  child: _page < 3
                       ? TextButton(
                           onPressed: () => _finish(enableReminders: false),
                           style: TextButton.styleFrom(
@@ -126,6 +127,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     visual: _MockThreadPreview(brightness: brightness),
                   ),
                   const _OnboardingPage(
+                    headline: 'Tasks move with your day.',
+                    body:
+                        'Keep your list in Todos. Instead of checking boxes '
+                        'there, type #task in a check-in to mark tasks in '
+                        'progress or done.',
+                    visual: TasksOnboardingPreview(),
+                  ),
+                  const _OnboardingPage(
                     headline: 'A few gentle reminders?',
                     body:
                         'A kick-off when your day begins, a reminder when it’s '
@@ -137,9 +146,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 ],
               ),
             ),
-            _PageDots(count: 3, current: _page),
+            _PageDots(count: 4, current: _page),
             const SizedBox(height: 22),
-            if (_page < 2) ...[
+            if (_page < 3) ...[
               PillButton(
                 label: 'Next',
                 onPressed: _next,

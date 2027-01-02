@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-enum InjoNavIconType { today, review, history, settings }
+enum InjoNavIconType { today, todos, review, history, settings }
 
 class InjoNavIcon extends StatelessWidget {
   const InjoNavIcon({
@@ -57,6 +57,28 @@ class _NavIconPainter extends CustomPainter {
             stroke,
           );
         }
+      case InjoNavIconType.todos:
+        final rect = RRect.fromRectAndRadius(
+          Rect.fromLTRB(w * 0.16, h * 0.16, w * 0.84, h * 0.84),
+          Radius.circular(w * 0.16),
+        );
+        canvas.drawRRect(rect, stroke);
+        // Subtle checkmark + two lines inside rounded square (read-only list glyph).
+        final check = Path()
+          ..moveTo(w * 0.30, h * 0.38)
+          ..lineTo(w * 0.37, h * 0.45)
+          ..lineTo(w * 0.48, h * 0.32);
+        canvas.drawPath(check, stroke);
+        canvas.drawLine(
+          Offset(w * 0.56, h * 0.39),
+          Offset(w * 0.72, h * 0.39),
+          stroke,
+        );
+        canvas.drawLine(
+          Offset(w * 0.31, h * 0.63),
+          Offset(w * 0.72, h * 0.63),
+          stroke,
+        );
       case InjoNavIconType.review:
         final horizonY = h * 0.67;
         canvas.drawLine(

@@ -29,7 +29,21 @@ class MarkdownExportService {
         final moodPart =
             entry.mood == null ? '' : ' *(${entry.mood!.label})*';
         final note = entry.content.replaceAll('\n', '\n  ');
-        buffer.writeln('- **$time**$moodPart — $note');
+        if (note.isEmpty) {
+          buffer.writeln('- **$time**$moodPart —');
+        } else {
+          buffer.writeln('- **$time**$moodPart — $note');
+        }
+        for (final update in entry.taskUpdates) {
+          buffer.writeln(
+            '  - *Task:* ${update.taskTitle} *(${update.newStatus.label})*',
+          );
+        }
+        final imagePath = entry.imagePath;
+        if (imagePath != null && imagePath.trim().isNotEmpty) {
+          final fileName = imagePath.split(RegExp(r'[/\\]')).last;
+          buffer.writeln('  - *Image:* `$fileName`');
+        }
       }
     }
     return buffer.toString();

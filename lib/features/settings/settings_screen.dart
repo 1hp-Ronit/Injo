@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_typography.dart';
 import '../../core/theme/injo_palette.dart';
@@ -115,28 +114,6 @@ class SettingsScreen extends ConsumerWidget {
           const SnackBar(
             content: Text('Could not read the selected file.'),
           ),
-        );
-      }
-    }
-  }
-
-  Future<void> _openLink(
-    BuildContext context, {
-    required String label,
-    required String url,
-  }) async {
-    final uri = Uri.parse(url);
-    var launched = false;
-    try {
-      launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } catch (_) {
-      launched = false;
-    }
-    if (!launched && context.mounted) {
-      await Clipboard.setData(ClipboardData(text: url));
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not open browser — copied $label link')),
         );
       }
     }
@@ -339,48 +316,38 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
         ),
-        const SizedBox(height: 30),
-        const _SectionHeader(label: 'About'),
-        const SizedBox(height: 16),
-        Text(
-          'Ronit Kumar',
-          style: AppTypography.rowTitle(palette.textPrimary),
-        ),
-        const SizedBox(height: 3),
-        Text(
-          '@1hp-Ronit · Pune, Maharashtra',
-          style: AppTypography.helper(palette.textSecondary),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'Flutter & AI/ML dev · Building intelligent mobile apps · CS @ AIT Pune',
-          style: AppTypography.helper(palette.textSecondary),
-        ),
-        const SizedBox(height: 14),
-        _AboutLinkRow(
-          label: 'GitHub',
-          value: 'github.com/1hp-Ronit',
-          onTap: () => _openLink(
-            context,
-            label: 'GitHub',
-            url: 'https://github.com/1hp-Ronit',
-          ),
-        ),
-        const SizedBox(height: 8),
-        _AboutLinkRow(
-          label: 'Source code',
-          value: 'github.com/1hp-Ronit/Injo',
-          onTap: () => _openLink(
-            context,
-            label: 'repository',
-            url: 'https://github.com/1hp-Ronit/Injo',
-          ),
-        ),
-        const SizedBox(height: 18),
-        Text(
-          'Injo 1.0.0 · Offline-first',
-          style: AppTypography.helper(palette.textSecondary).copyWith(
-            fontSize: 12.5,
+        const SizedBox(height: 24),
+        Divider(height: 1, thickness: 1, color: palette.divider),
+        const SizedBox(height: 12),
+        Semantics(
+          button: true,
+          label: 'About Injo and developer',
+          child: InkWell(
+            onTap: () => context.push('/about'),
+            borderRadius: BorderRadius.circular(12),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'About',
+                      style: AppTypography.rowTitle(palette.textPrimary),
+                    ),
+                  ),
+                  Text(
+                    'Injo 1.1.0',
+                    style: AppTypography.helper(palette.textSecondary),
+                  ),
+                  const SizedBox(width: 6),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 20,
+                    color: palette.textSecondary,
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ],
@@ -480,61 +447,6 @@ class _ReminderToggleRow extends StatelessWidget {
           onChanged: onChanged,
         ),
       ],
-    );
-  }
-}
-
-class _AboutLinkRow extends StatelessWidget {
-  const _AboutLinkRow({
-    required this.label,
-    required this.value,
-    required this.onTap,
-  });
-
-  final String label;
-  final String value;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.injoPalette;
-    return Semantics(
-      link: true,
-      label: 'Open $label',
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Row(
-            children: [
-              Text(
-                label,
-                style: AppTypography.helper(palette.textPrimary)
-                    .copyWith(fontSize: 14.5, fontWeight: FontWeight.w500),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  value,
-                  textAlign: TextAlign.right,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.helper(palette.accent).copyWith(
-                    decoration: TextDecoration.underline,
-                    decorationColor: palette.accent.withValues(alpha: 0.65),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 6),
-              Icon(
-                Icons.open_in_new_rounded,
-                size: 14,
-                color: palette.accent,
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

@@ -105,3 +105,49 @@ For every slice below, follow this loop strictly:
 - Smoke-test on Android emulator/device across all screens comparing against `Design/` (checking dark/light modes, 10 themes + custom scheme, keyboard insets, midnight rollover, notifications, Markdown export, and accessibility font scaling).
 - Fix any visual or runtime regressions, update `docs/Progress.md` to Complete, commit, and push.
 - **Commit:** `chore: finalize tests, emulator verification, and visual polish` → push.
+
+---
+
+## Phase 6 — v1.1 Features (Branch: `feat/v1.1-photos-calendar-todos`)
+
+> **Branch rule:** All slices below commit and push to `origin/feat/v1.1-photos-calendar-todos`. Do **not** merge to `main` until the user verifies and approves.  
+> **Dependencies rule:** Zero new Flutter packages required (uses native Android `MethodChannel` + `FileProvider` + `android.media.ExifInterface`).
+
+### Slice 6.1 — Drift Schema v2 Migration & Task Data Layer
+- Files: `lib/data/db/app_database.dart` (bump `schemaVersion` `1 → 2`, `onUpgrade`, `PRAGMA foreign_keys = ON`, `imagePath` column on `CheckIns`, new `Tasks` & `CheckInTaskUpdates` tables), `lib/data/db/check_in_dao.dart` (calendar month summary query: first image per day + dominant mood), `lib/data/db/task_dao.dart`, `lib/data/models/task.dart`, `lib/data/repositories/check_in_repository.dart`, `lib/data/repositories/task_repository.dart`.
+- Regenerate `.g.dart` via `dart run build_runner build`.
+- Ensure deleting/editing a check-in's task updates **recomputes canonical task status/completion date** from remaining latest update row (falling back to `todo`).
+- **Tests:** `test/migration_and_tasks_test.dart` — opens a real raw `v1` SQLite schema seeded with check-ins (no `image_path`, no task tables), upgrades via `AppDatabase` (`schemaVersion = 2`), asserts every existing row survives intact (`imagePath == null`, `taskUpdates == []`, all text/mood/timestamps/dates preserved), plus `tasks` CRUD, linking multiple tasks per check-in, check-in deletion reverting task status, and calendar month summary (first photo of day + dominant mood tie-break).
+- **Commit:** `feat(data): bump drift schema to v2 for images and task updates` → push to branch.
+
+### Slice 6.2 — Native Android Media Picker & Camera Service
+- Files: `android/app/src/main/kotlin/com/injo/app/MainActivity.kt` (add `com.injo.app/media_picker` with `pickImageFromGallery` + `captureImageFromCamera`, `inJustDecodeBounds` downsample to `≤ 1600 px`, `ExifInterface` rotation, JPEG `85%`, save to `filesDir/checkin_images/<uuid>.jpg`), `android/app/src/main/AndroidManifest.xml` (`FileProvider` declaration), `android/app/src/main/res/xml/file_paths.xml`, `lib/data/services/image_attachment_service.dart`.
+- Provide safe file-deletion helper for orphaned images on replace/remove/delete.
+- **Tests:** Unit tests for `ImageAttachmentService` (mock `MethodChannel`, cancel returns `null`, delete removes file safely when present / ignores missing file).
+- **Commit:** `feat(media): add native android gallery and camera image channel` → push to branch.
+
+### Slice 6.3 — Check-in Image Attachment, Circular Punch & Full-Screen Viewer
+- Files: `lib/features/checkin/widgets/image_viewer_screen.dart` (`InteractiveViewer` `1×–4×` pinch zoom, dark scrim, Hero animation, close `×`), `lib/core/widgets/timeline_entry_tile.dart` (optional right-side `48×48 dp` circular photo punch with independent tap handler + optional task status pills slot), `lib/features/checkin/checkin_screen.dart` (`Add photo` chip, Take photo / Choose from gallery sheet, circular preview with remove/replace, orphan cleanup on save/delete), `lib/features/today/today_screen.dart` (pass `imagePath` + tap viewer route).
+- **Tests:** Widget tests verifying circular punch renders when `imagePath` is set, tapping punch opens `ImageViewerScreen` (not Edit mode), tapping entry text still opens Edit mode, and removing image clears preview.
+- **Commit:** `feat(checkin): add photo attachment, circular punch, and image viewer` → push to branch.
+
+### Slice 6.4 — Todos Tab & 5-Tab Navigation Shell
+- Files: `lib/core/widgets/nav_icons.dart` (add `InjoNavIconType.todos` crisp minimal checklist icon), `lib/core/router/app_router.dart` (reorder to **5 tabs**: `Today · Todos · Review · History · Settings`, compact `11–12 sp` labels), `lib/features/todos/todos_screen.dart` (`In progress`, `To do`, `Completed today`, collapsible `Earlier completed`, `+ Add task` floating pill, **zero direct status checkboxes**), `lib/features/todos/widgets/task_editor_sheet.dart` (create/rename/delete sheet with gentle `#task` reminder).
+- **Tests:** Update `widget_test.dart` for 5-tab navigation + add `test/todos_test.dart` (empty state, add task, edit/rename, delete, verify no direct status toggle control exists).
+- **Commit:** `feat(todos): add read-only status todos tab and 5-tab navigation shell` → push to branch.
+
+### Slice 6.5 — `#task` Inline Picker in Composer & Timeline Status Pills
+- Files: `lib/features/checkin/widgets/task_picker_panel.dart`, `lib/features/checkin/checkin_screen.dart` (detect `#task` token or `#task` chip tap, display `todo`/`inProgress` tasks with `In progress` / `Done` toggles, allow multi-task updates, allow submit with non-empty text **or** ≥ 1 staged task update, removable staged pills), `lib/core/widgets/timeline_entry_tile.dart`, `lib/features/today/today_screen.dart`.
+- **Tests:** Widget tests covering typing `#task` → marking 2 tasks (`In progress` + `Done`) → verifying status updates on `Todos` tab and pills render on `Today` → editing/deleting check-in reverts task status cleanly.
+- **Commit:** `feat(checkin): add #task inline picker and task status pills` → push to branch.
+
+### Slice 6.6 — History Story-Style Circular Calendar & `/day/:date` Detail Screen
+- Files: `lib/features/history/widgets/calendar_month_page.dart` (centered `MMMM yyyy`, `Sun–Sat` header, 7-column circular day grid: photo + mood ring / elevated day number + mood ring / faint uncircled empty day / today highlight), `lib/features/history/history_screen.dart` (empty state, swipeable month `PageView` earliest→current with onboarding-style pagination dots or compact counter pill for `>12` months), `lib/features/history/day_detail_screen.dart` (`/day/:date` reverse-chron mood-gradient thread with photo punches, task pills, tap-to-edit, and `Review` button pushing `/review/:date`), `lib/core/router/app_router.dart`.
+- **Tests:** `test/history_calendar_test.dart` — empty state, month grid alignment, photo-day vs text-only-day vs empty-day rendering, tapping day opens `/day/:date`, pushing `/review/:date`, and editing an entry from Day Detail.
+- **Commit:** `feat(history): replace scrolling archive with story-style calendar and day detail` → push to branch.
+
+### Slice 6.7 — Markdown Export/Import v2 Compatibility & Full Verification
+- Files: `lib/data/services/markdown_export_service.dart` (append optional indented `- *Task:* ...` and `- *Image:* ...` lines), `lib/data/services/markdown_import_service.dart` (cleanly ignore optional metadata lines without polluting note body while preserving full v1 compatibility).
+- Run full `flutter analyze`, `flutter test`, and `flutter build apk --debug` (plus `adb` install & hands-on QA on `CPH2613` once connected).
+- Update `docs/Progress.md` and `README.md` (document v1.1 features once user approves merging).
+- **Commit:** `feat(data): support v2 markdown metadata and verify v1.1 branch` → push to branch.
