@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_typography.dart';
 import '../../core/theme/injo_palette.dart';
 import '../../core/utils/time_format.dart';
 import '../../core/widgets/pill_button.dart';
+import '../../core/widgets/swipe_delete_background.dart';
 import '../../data/models/mood.dart';
 import '../../data/models/task.dart';
 import '../../data/repositories/check_in_repository.dart';
@@ -20,6 +22,39 @@ class TodosScreen extends ConsumerStatefulWidget {
 
 class _TodosScreenState extends ConsumerState<TodosScreen> {
   bool _earlierExpanded = false;
+
+  Future<void> _deleteWithUndo(BuildContext context, TaskItem task) async {
+    final repo = ref.read(taskRepositoryProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    final snapshot = await repo.deleteWithSnapshot(task.id);
+    if (snapshot == null) return;
+    HapticFeedback.lightImpact();
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: const Text('Task deleted'),
+        action: SnackBarAction(
+          label: 'Undo',
+          onPressed: () {
+            repo.restoreSnapshot(snapshot);
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDismissibleTaskRow(BuildContext context, TaskItem task) {
+    return Dismissible(
+      key: ValueKey('task-${task.id}'),
+      direction: DismissDirection.endToStart,
+      background: const SwipeDeleteBackground(),
+      onDismissed: (_) => _deleteWithUndo(context, task),
+      child: _TaskRow(
+        task: task,
+        onTap: () => showTaskEditorSheet(context, task: task),
+      ),
+    );
+  }
 
   void _showHowTasksWork(BuildContext context) {
     final palette = context.injoPalette;
@@ -167,33 +202,21 @@ class _TodosScreenState extends ConsumerState<TodosScreen> {
                               _SectionHeader(label: 'In progress'),
                               const SizedBox(height: 6),
                               for (final task in inProgress)
-                                _TaskRow(
-                                  task: task,
-                                  onTap: () =>
-                                      showTaskEditorSheet(context, task: task),
-                                ),
+                                _buildDismissibleTaskRow(context, task),
                               const SizedBox(height: 22),
                             ],
                             if (todo.isNotEmpty) ...[
                               _SectionHeader(label: 'To do'),
                               const SizedBox(height: 6),
                               for (final task in todo)
-                                _TaskRow(
-                                  task: task,
-                                  onTap: () =>
-                                      showTaskEditorSheet(context, task: task),
-                                ),
+                                _buildDismissibleTaskRow(context, task),
                               const SizedBox(height: 22),
                             ],
                             if (completedToday.isNotEmpty) ...[
                               _SectionHeader(label: 'Completed today'),
                               const SizedBox(height: 6),
                               for (final task in completedToday)
-                                _TaskRow(
-                                  task: task,
-                                  onTap: () =>
-                                      showTaskEditorSheet(context, task: task),
-                                ),
+                                _buildDismissibleTaskRow(context, task),
                               const SizedBox(height: 22),
                             ],
                             if (earlierCount > 0) ...[
@@ -257,13 +280,7 @@ class _TodosScreenState extends ConsumerState<TodosScreen> {
                                   ),
                                   for (final task
                                       in earlierCompletedByDate[dateKey]!)
-                                    _TaskRow(
-                                      task: task,
-                                      onTap: () => showTaskEditorSheet(
-                                        context,
-                                        task: task,
-                                      ),
-                                    ),
+                                    _buildDismissibleTaskRow(context, task),
                                 ],
                             ],
                           ],

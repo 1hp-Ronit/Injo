@@ -307,6 +307,45 @@ class CheckInRepository {
     });
   }
 
+  Future<void> restoreEntry(CheckInEntry entry) async {
+    final createdAtUtcMs = entry.createdAt.toUtc().millisecondsSinceEpoch;
+    final updatedAtUtcMs = entry.updatedAt?.toUtc().millisecondsSinceEpoch;
+    await _dao.attachedDatabase.transaction(() async {
+      await _dao.insertEntry(
+        CheckInsCompanion.insert(
+          id: entry.id,
+          content: entry.content,
+          mood: Value(entry.mood?.value),
+          createdAt: createdAtUtcMs,
+          localDate: entry.localDate,
+          updatedAt: Value(updatedAtUtcMs),
+          imagePath: Value(entry.imagePath),
+        ),
+      );
+      final validUpdates = <CheckInTaskUpdatesCompanion>[];
+      final affectedTaskIds = <String>{};
+      for (final u in entry.taskUpdates) {
+        final task = await _taskDao.getTaskById(u.taskId);
+        if (task != null) {
+          validUpdates.add(
+            CheckInTaskUpdatesCompanion.insert(
+              id: u.id,
+              checkInId: entry.id,
+              taskId: u.taskId,
+              newStatus: u.newStatus.dbValue,
+              createdAt: u.createdAt.toUtc().millisecondsSinceEpoch,
+            ),
+          );
+          affectedTaskIds.add(u.taskId);
+        }
+      }
+      await _taskDao.insertUpdates(validUpdates);
+      for (final taskId in affectedTaskIds) {
+        await _recomputeTaskStatus(taskId);
+      }
+    });
+  }
+
   Future<List<CheckInEntry>> _attachTaskUpdates(List<CheckIn> rows) async {
     if (rows.isEmpty) return const [];
     final ids = rows.map((r) => r.id).toList();

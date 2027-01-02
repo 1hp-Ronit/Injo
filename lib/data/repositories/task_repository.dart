@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
@@ -5,6 +6,16 @@ import '../db/app_database.dart';
 import '../db/task_dao.dart';
 import '../models/task.dart';
 import 'check_in_repository.dart';
+
+class DeletedTaskSnapshot {
+  const DeletedTaskSnapshot({
+    required this.task,
+    required this.updates,
+  });
+
+  final Task task;
+  final List<CheckInTaskUpdate> updates;
+}
 
 class TaskRepository {
   TaskRepository(this._dao, {Uuid? uuid}) : _uuid = uuid ?? const Uuid();
@@ -68,6 +79,51 @@ class TaskRepository {
 
   Future<void> delete(String id) async {
     await _dao.deleteTask(id);
+  }
+
+  Future<DeletedTaskSnapshot?> deleteWithSnapshot(String id) async {
+    return _dao.attachedDatabase.transaction(() async {
+      final task = await _dao.getTaskById(id);
+      if (task == null) return null;
+      final updates = await _dao.getUpdatesForTask(id);
+      await _dao.deleteTask(id);
+      return DeletedTaskSnapshot(task: task, updates: updates);
+    });
+  }
+
+  Future<void> restoreSnapshot(DeletedTaskSnapshot snapshot) async {
+    final t = snapshot.task;
+    await _dao.attachedDatabase.transaction(() async {
+      await _dao.insertTask(
+        TasksCompanion.insert(
+          id: t.id,
+          title: t.title,
+          status: Value(t.status),
+          createdAt: t.createdAt,
+          completedAt: Value(t.completedAt),
+          completedLocalDate: Value(t.completedLocalDate),
+          updatedAt: Value(t.updatedAt),
+        ),
+      );
+      final validUpdates = <CheckInTaskUpdatesCompanion>[];
+      for (final u in snapshot.updates) {
+        final parent = await _dao.attachedDatabase.checkInDao.getById(
+          u.checkInId,
+        );
+        if (parent != null) {
+          validUpdates.add(
+            CheckInTaskUpdatesCompanion.insert(
+              id: u.id,
+              checkInId: u.checkInId,
+              taskId: u.taskId,
+              newStatus: u.newStatus,
+              createdAt: u.createdAt,
+            ),
+          );
+        }
+      }
+      await _dao.insertUpdates(validUpdates);
+    });
   }
 
   static TaskItem _toItem(Task row) {
