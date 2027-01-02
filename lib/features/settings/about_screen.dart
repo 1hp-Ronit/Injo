@@ -175,7 +175,7 @@ class AboutScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      'Injo 1.1.0',
+                      'Injo 1.2.0',
                       style: AppTypography.rowTitle(palette.textPrimary)
                           .copyWith(fontSize: 15),
                     ),

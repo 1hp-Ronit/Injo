@@ -1,9 +1,9 @@
 # Injo — Progress Log
 
 **Last updated:** 2027-01-02  
-**Active branch:** `feat/v1.2-review-backup-lock-qol` *(branched from `main` / `v1.1.0`; merge only when approved)*  
-**Current phase:** Phase 7 (v1.2) **complete** on `feat/v1.2-review-backup-lock-qol` — awaiting user approval before merging into `main`  
-**Next up for fresh session:** Hands-on QA on `CPH2613`; once approved, merge `feat/v1.2-review-backup-lock-qol` into `main` (and bump version / publish release if desired).
+**Active branch:** `main` *(v1.2 merged from `feat/v1.2-review-backup-lock-qol`)*  
+**Current phase:** **v1.2.0 released & merged into `main`**  
+**Next up for fresh session:** Start next feature branch as needed.
 
 ---
 
@@ -36,7 +36,7 @@
 | 7 | 7.4 | Weekly & Monthly Review (`Day · Week · Month`) | `[x]` Done | `c557cea` | `PeriodMoodStrip`, stat tiles (`check-ins`/`active days`/`tasks done`), 3/3 review tests |
 | 7 | 7.5 | Full `.zip` backup & restore (photos + tasks) | `[x]` Done | `629a14e` | Native `ZipOutputStream`/`ZipInputStream` + zip-slip guard + `BackupService`, 2/2 tests |
 | 7 | 7.6 | Biometric / Device PIN App Lock & verification | `[x]` Done | `79fd4e0` | Native `BiometricPrompt`/`KeyguardManager`, `AppLockService`, 64/64 tests, debug APK built & installed |
-| 7 | 7.7 | Todos redesign & WebP image compression | `[x]` Done | *(this commit)* | Grouped rounded cards, progress summary card, `<= 1080 px` adaptive WebP (`<= 180 KB`), 64/64 tests |
+| 7 | 7.7 | Todos redesign & WebP image compression | `[x]` Done | `4c6439a` | Grouped rounded cards, progress summary card, `<= 1080 px` adaptive WebP (`<= 180 KB`), 64/64 tests |
 
 Status key: `[ ]` Pending · `[~]` In progress · `[x]` Done (tested, committed, pushed) · `[!]` Blocked
 

@@ -27,20 +27,22 @@
 
 ## Download
 
-Grab the latest APK from [GitHub Releases](https://github.com/1hp-Ronit/Injo/releases/latest) (`Injo-v1.0.0.apk`) and install it on your Android device (allow *Install unknown apps* if prompted).
+Grab the latest APK from [GitHub Releases](https://github.com/1hp-Ronit/Injo/releases/latest) (`Injo-v1.2.0.apk`) and install it on your Android device (allow *Install unknown apps* if prompted).
 
-> The initial `v1.0.0` release APK is signed with a debug keystore for sideloading.
+> Release APKs are signed with a debug keystore so updates install cleanly in-place over prior sideloaded versions without losing data.
 
 ## Features
 
-- **Low-friction check-ins** — One tap opens a keyboard-ready composer with context-aware prompts (*first check-in of the day* vs. *subsequent transitions*) and an optional 5-point mood scale (`Awful`, `Low`, `Okay`, `Good`, `Great`).
-- **Mood-gradient timelines** — Node colors reflect each entry’s mood (or your theme accent when untagged). Connecting lines render smooth linear gradients along vertical threads in **Today** and **History**, and across a continuous horizontal timeline in **Review**.
-- **Full CRUD editing** — Tap any check-in on **Today** or **History** to edit its text, mood, or time, or delete it with confirmation.
-- **Daily review (`Your day`)** — Visualizes your active hour window with quarter-hour/hourly tick marks, a soft-blended proportional mood bar, and exact percentages calculated over mood-tagged entries.
-- **History archive** — Past days automatically roll over at midnight into grouped reverse-chronological threads. Tap any date header to open that day’s review view.
-- **10 themes + custom color scheme** — `System`, `Light`, and `Dark` modes across 10 WCAG AA-verified palettes (`Paper`, `Sage`, `Dusk`, `Ocean`, `Clove`, `Clay`, `Moss`, `Amber`, `Slate`, `Rose`), plus a **Custom** HSV/hex picker for separate Dark and Light background + accent colors with live preview and automatic contrast safeguards.
-- **Gentle local reminders** — Optional start-of-day nudge (skipped if you’ve already checked in), end-of-day look-back, and configurable interval reminders (`60`, `90`, `120`, or `180 min`) inside your configured day window. Scheduled with `inexactAllowWhileIdle` and deep-linked to the composer or review screen.
-- **Markdown export & import** — Export your entire journal as a readable `.md` file via the Android share sheet, and restore from any `.md` export using Android’s native document picker with automatic duplicate skipping.
+- **Low-friction check-ins** — One tap opens a keyboard-ready composer with context-aware prompts, optional 5-point mood scale (`Awful`, `Low`, `Okay`, `Good`, `Great`), light haptic feedback, and swipe-to-delete with lossless **Undo**.
+- **Compressed local photos** — Attach one photo per check-in via camera or gallery (compressed to `<= 1080 px` adaptive WebP targeting `<= 180 KB`). Appears as a circular punch on the right that expands into a full-screen zoomable viewer.
+- **Persistent Todos via `#task`** — Keep a calm, card-grouped task list with progress summary on the **Todos** tab. Status updates (`In progress` / `Completed`) happen strictly inside check-ins by typing `#task` (or tapping the `#task` chip) — including inline quick-create for new tasks.
+- **Mood-gradient timelines** — Node colors reflect each entry’s mood (or your theme accent when untagged). Connecting lines render smooth linear gradients along vertical threads in **Today** and **Day Detail**, and across the horizontal **Review** timeline.
+- **Day · Week · Month Review** — Continuous active-hour axis for today, plus weekly (7-day dot strip) and monthly (vertical mood ribbon) views showing blended mood distributions, check-ins, active days, and tasks completed.
+- **Story-style circular History calendar** — Swipeable monthly grid showing each day’s first photo (or day number) inside a mood-colored ring. Tap any day to open **Day Detail** with horizontal swipe and `‹` / `›` navigation across active days.
+- **10 themes + custom color scheme** — `System`, `Light`, and `Dark` modes across 10 WCAG AA-verified palettes (`Paper`, `Sage`, `Dusk`, `Ocean`, `Clove`, `Clay`, `Moss`, `Amber`, `Slate`, `Rose`), plus a **Custom** HSV/hex picker for separate Dark and Light background + accent colors with live preview and contrast safeguards.
+- **Biometric / Device PIN App Lock** — Optional **App lock** under `Settings → Privacy` using Android’s native `BiometricPrompt` (with device credential fallback) on cold start and resume.
+- **Full `.zip` Backup & Restore + Markdown Export/Import** — Save and merge-restore check-ins, tasks, and photos in one local `.zip` archive, or export/import readable `.md` files via Android’s native document picker.
+- **Gentle local reminders** — Optional start-of-day nudge (skipped if you’ve already checked in), end-of-day look-back, and configurable interval reminders (`60`, `90`, `120`, or `180 min`) inside your configured day window.
 
 ## Markdown Format
 
@@ -59,7 +61,7 @@ Import supports both `EEEE, d MMMM yyyy` and `yyyy-MM-dd` date headings, 12-hour
 
 - **100% offline-first:** Check-ins are stored locally in SQLite via Drift; preferences live in `SharedPreferences`.
 - **Zero tracking:** No accounts, ads, subscriptions, analytics, or runtime network calls.
-- **Minimal permissions:** `POST_NOTIFICATIONS` (optional reminders) and `RECEIVE_BOOT_COMPLETED` (restore scheduled reminders after reboot).
+- **Minimal permissions:** `POST_NOTIFICATIONS` (optional reminders), `RECEIVE_BOOT_COMPLETED` (restore reminders after reboot), and `USE_BIOMETRIC` (optional App lock). Camera capture delegates via Android `FileProvider` with no `CAMERA` permission required.
 
 ## Tech Stack
 

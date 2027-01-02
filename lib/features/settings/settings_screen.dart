@@ -462,7 +462,7 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                   ),
                   Text(
-                    'Injo 1.1.0',
+                    'Injo 1.2.0',
                     style: AppTypography.helper(palette.textSecondary),
                   ),
                   const SizedBox(width: 6),
