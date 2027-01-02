@@ -10,6 +10,7 @@ import '../../core/widgets/injo_switch.dart';
 import '../../data/models/app_settings.dart';
 import '../../data/repositories/check_in_repository.dart';
 import '../../data/repositories/settings_repository.dart';
+import '../../data/services/app_lock_service.dart';
 import '../../data/services/backup_service.dart';
 import '../../data/services/markdown_export_service.dart';
 import '../../data/services/markdown_import_service.dart';
@@ -118,6 +119,32 @@ class SettingsScreen extends ConsumerWidget {
         );
       }
     }
+  }
+
+  Future<void> _toggleAppLock(
+    BuildContext context,
+    WidgetRef ref,
+    bool next,
+  ) async {
+    final lockService = ref.read(appLockServiceProvider);
+    final available = await lockService.canAuthenticate();
+    if (!available) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Set up a fingerprint, face unlock, or screen lock in Android settings first.',
+            ),
+          ),
+        );
+      }
+      return;
+    }
+    final authenticated = await lockService.authenticate(
+      reason: next ? 'Enable App lock' : 'Disable App lock',
+    );
+    if (!authenticated) return;
+    await ref.read(settingsControllerProvider.notifier).setAppLockEnabled(next);
   }
 
   Future<void> _exportBackupZip(BuildContext context, WidgetRef ref) async {
@@ -314,6 +341,16 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           secondChild: const SizedBox.shrink(),
+        ),
+        const SizedBox(height: 28),
+        const _SectionHeader(label: 'Privacy'),
+        const SizedBox(height: 16),
+        _ReminderToggleRow(
+          title: 'App lock',
+          subtitle:
+              'Lock Injo with your fingerprint, face, or device PIN when reopened.',
+          value: settings.appLockEnabled,
+          onChanged: (next) => _toggleAppLock(context, ref, next),
         ),
         const SizedBox(height: 28),
         const _SectionHeader(label: 'Your data'),

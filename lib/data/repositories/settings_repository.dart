@@ -26,6 +26,7 @@ class SettingsRepository {
   static const _kEndOfDayEnabled = 'endOfDayReminderEnabled';
   static const _kIntervalEnabled = 'intervalReminderEnabled';
   static const _kIntervalMinutes = 'intervalReminderMinutes';
+  static const _kAppLockEnabled = 'appLockEnabled';
 
   AppSettings load() {
     final defaults = const AppSettings();
@@ -66,6 +67,8 @@ class SettingsRepository {
       intervalReminderEnabled:
           _prefs.getBool(_kIntervalEnabled) ?? defaults.intervalReminderEnabled,
       intervalReminderMinutes: interval,
+      appLockEnabled:
+          _prefs.getBool(_kAppLockEnabled) ?? defaults.appLockEnabled,
     );
   }
 
@@ -86,6 +89,7 @@ class SettingsRepository {
       _prefs.setBool(_kEndOfDayEnabled, settings.endOfDayReminderEnabled),
       _prefs.setBool(_kIntervalEnabled, settings.intervalReminderEnabled),
       _prefs.setInt(_kIntervalMinutes, settings.intervalReminderMinutes),
+      _prefs.setBool(_kAppLockEnabled, settings.appLockEnabled),
     ]);
   }
 }
@@ -220,6 +224,9 @@ class SettingsController extends Notifier<AppSettings> {
     }
     return _commit(state.copyWith(intervalReminderMinutes: minutes));
   }
+
+  Future<void> setAppLockEnabled(bool enabled) =>
+      _commit(state.copyWith(appLockEnabled: enabled));
 }
 
 final settingsControllerProvider =

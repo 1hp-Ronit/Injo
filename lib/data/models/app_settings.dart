@@ -22,6 +22,7 @@ class AppSettings {
     this.endOfDayReminderEnabled = false,
     this.intervalReminderEnabled = false,
     this.intervalReminderMinutes = 90,
+    this.appLockEnabled = false,
   });
 
   final bool onboardingComplete;
@@ -39,6 +40,7 @@ class AppSettings {
   final bool endOfDayReminderEnabled;
   final bool intervalReminderEnabled;
   final int intervalReminderMinutes;
+  final bool appLockEnabled;
 
   static const List<int> allowedIntervals = [60, 90, 120, 180];
 
@@ -72,6 +74,7 @@ class AppSettings {
     bool? endOfDayReminderEnabled,
     bool? intervalReminderEnabled,
     int? intervalReminderMinutes,
+    bool? appLockEnabled,
   }) {
     return AppSettings(
       onboardingComplete: onboardingComplete ?? this.onboardingComplete,
@@ -93,6 +96,7 @@ class AppSettings {
           intervalReminderEnabled ?? this.intervalReminderEnabled,
       intervalReminderMinutes:
           intervalReminderMinutes ?? this.intervalReminderMinutes,
+      appLockEnabled: appLockEnabled ?? this.appLockEnabled,
     );
   }
 }

@@ -2,8 +2,8 @@
 
 **Last updated:** 2027-01-02  
 **Active branch:** `feat/v1.2-review-backup-lock-qol` *(branched from `main` / `v1.1.0`; merge only when approved)*  
-**Current phase:** Phase 7 (v1.2) in progress — **Slice 7.5** done, starting **Slice 7.6**  
-**Next up for fresh session:** **Phase 7 / Slice 7.6** — Biometric / Device PIN App Lock (`BiometricPrompt` + `KeyguardManager`), full verification, APK build, and install on `CPH2613`.
+**Current phase:** Phase 7 (v1.2) **complete** on `feat/v1.2-review-backup-lock-qol` — awaiting user approval before merging into `main`  
+**Next up for fresh session:** Hands-on QA on `CPH2613`; once approved, merge `feat/v1.2-review-backup-lock-qol` into `main` (and bump version / publish release if desired).
 
 ---
 
@@ -34,8 +34,8 @@
 | 7 | 7.2 | Swipe-to-delete with lossless Undo SnackBar | `[x]` Done | `4da1613` | Tasks + check-ins `Dismissible`, deferred photo delete, 2/2 undo tests passed |
 | 7 | 7.3 | Day Detail navigation arrows & swipe | `[x]` Done | `4f3e373` | Active-day `PageView` + `‹`/`›` arrows, 4/4 history tests passed |
 | 7 | 7.4 | Weekly & Monthly Review (`Day · Week · Month`) | `[x]` Done | `c557cea` | `PeriodMoodStrip`, stat tiles (`check-ins`/`active days`/`tasks done`), 3/3 review tests |
-| 7 | 7.5 | Full `.zip` backup & restore (photos + tasks) | `[x]` Done | *(this commit)* | Native `ZipOutputStream`/`ZipInputStream` + zip-slip guard + `BackupService`, 2/2 tests |
-| 7 | 7.6 | Biometric / Device PIN App Lock & verification | `[~]` In progress | — | Native Android `BiometricPrompt` + `KeyguardManager` |
+| 7 | 7.5 | Full `.zip` backup & restore (photos + tasks) | `[x]` Done | `629a14e` | Native `ZipOutputStream`/`ZipInputStream` + zip-slip guard + `BackupService`, 2/2 tests |
+| 7 | 7.6 | Biometric / Device PIN App Lock & verification | `[x]` Done | *(this commit)* | Native `BiometricPrompt`/`KeyguardManager`, `AppLockService`, 64/64 tests, debug APK built & installed |
 
 Status key: `[ ]` Pending · `[~]` In progress · `[x]` Done (tested, committed, pushed) · `[!]` Blocked
 
@@ -81,6 +81,7 @@ Status key: `[ ]` Pending · `[~]` In progress · `[x]` Done (tested, committed,
 - **2027-01-02 (Slice 7.3):** Added `watchActiveLocalDates()` on `CheckInDao`/`CheckInRepository` and upgraded `DayDetailScreen` (`/day/:date`) to a horizontal `PageView` across active days with `‹` / `›` navigation arrows and live `Review` route tracking. Verified `flutter analyze` (No issues) and `history_calendar_test.dart` + `history_test.dart` (4/4 passed).
 - **2027-01-02 (Slice 7.4):** Added `watchEntriesInRange` / `watchCompletedCountInRange` queries, `PeriodMoodStrip` (7-day mood dot row for Week, vertical bar ribbon for Month), and `Day · Week · Month` segmented toggle on `ReviewScreen` with period steppers, blended mood bar, and `check-ins` / `active days` / `tasks done` stat tiles. Verified `flutter analyze` (No issues) and `review_test.dart` (3/3 passed).
 - **2027-01-02 (Slice 7.5):** Added native Android `com.injo.app/backup` (`ACTION_CREATE_DOCUMENT`/`ACTION_OPEN_DOCUMENT` with `ZipOutputStream`/`ZipInputStream` and canonical-path zip-slip guard), `BackupService` (JSON v2 merge restore, photo remapping, deduplication, status recompute), and `Backup (.zip)` / `Restore (.zip)` under `Settings → Your data`. Verified `flutter analyze` (No issues) and `backup_service_test.dart` (2/2 passed).
+- **2027-01-02 (Slice 7.6):** Added native Android `com.injo.app/auth` (`BiometricPrompt` API 28+, `BiometricManager` API 30+, `KeyguardManager` API 24–27 fallback), `USE_BIOMETRIC` permission, `AppLockService`, `appLockEnabled` setting, cold-start/resume lock overlay in `InjoApp`, and `Settings → Privacy → App lock`. Verified `flutter analyze` (No issues), `flutter test` (**64/64 passed**), and `flutter build apk --debug` (30.8s). Installed in-place on `CPH2613` (`ca829b23`); **do not merge to `main` until approved**.
 
 ---
 

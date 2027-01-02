@@ -1,12 +1,18 @@
 package com.injo.app
 
 import android.app.Activity
+import android.app.KeyguardManager
+import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
+import android.hardware.biometrics.BiometricManager
+import android.hardware.biometrics.BiometricPrompt
 import android.media.ExifInterface
 import android.net.Uri
+import android.os.Build
+import android.os.CancellationSignal
 import android.provider.MediaStore
 import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
@@ -27,11 +33,13 @@ class MainActivity : FlutterActivity() {
         private const val FILE_PICKER_CHANNEL = "com.injo.app/file_picker"
         private const val MEDIA_PICKER_CHANNEL = "com.injo.app/media_picker"
         private const val BACKUP_CHANNEL = "com.injo.app/backup"
+        private const val AUTH_CHANNEL = "com.injo.app/auth"
         private const val REQ_PICK_MARKDOWN = 4102
         private const val REQ_PICK_IMAGE = 4103
         private const val REQ_CAPTURE_IMAGE = 4104
         private const val REQ_EXPORT_BACKUP = 4105
         private const val REQ_IMPORT_BACKUP = 4106
+        private const val REQ_CONFIRM_CREDENTIAL = 4107
         private const val MAX_IMAGE_DIMENSION = 1600
         private const val JPEG_QUALITY = 85
     }
@@ -42,6 +50,7 @@ class MainActivity : FlutterActivity() {
     private var pendingBackupResult: MethodChannel.Result? = null
     private var pendingBackupJson: String? = null
     private var pendingBackupImages: List<String> = emptyList()
+    private var pendingAuthResult: MethodChannel.Result? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -98,6 +107,92 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+
+        MethodChannel(messenger, AUTH_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "canAuthenticate" -> result.success(canAuthenticateDevice())
+                    "authenticate" -> {
+                        val reason = call.argument<String>("reason") ?: "Unlock Injo"
+                        authenticateDevice(reason, result)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    private fun canAuthenticateDevice(): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val bm = getSystemService(BiometricManager::class.java)
+            bm != null && bm.canAuthenticate(
+                BiometricManager.Authenticators.BIOMETRIC_WEAK or
+                    BiometricManager.Authenticators.DEVICE_CREDENTIAL,
+            ) == BiometricManager.BIOMETRIC_SUCCESS
+        } else {
+            val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
+            km?.isDeviceSecure == true
+        }
+    }
+
+    private fun authenticateDevice(reason: String, result: MethodChannel.Result) {
+        if (pendingAuthResult != null) {
+            result.error("BUSY", "Authentication is already in progress.", null)
+            return
+        }
+        if (!canAuthenticateDevice()) {
+            result.success(false)
+            return
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            pendingAuthResult = result
+            val builder = BiometricPrompt.Builder(this)
+                .setTitle("Injo")
+                .setSubtitle(reason)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                builder.setAllowedAuthenticators(
+                    BiometricManager.Authenticators.BIOMETRIC_WEAK or
+                        BiometricManager.Authenticators.DEVICE_CREDENTIAL,
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                builder.setDeviceCredentialAllowed(true)
+            }
+            val prompt = builder.build()
+            prompt.authenticate(
+                CancellationSignal(),
+                mainExecutor,
+                object : BiometricPrompt.AuthenticationCallback() {
+                    override fun onAuthenticationSucceeded(authResult: BiometricPrompt.AuthenticationResult?) {
+                        val cb = pendingAuthResult ?: return
+                        pendingAuthResult = null
+                        cb.success(true)
+                    }
+
+                    override fun onAuthenticationError(errorCode: Int, errString: CharSequence?) {
+                        val cb = pendingAuthResult ?: return
+                        pendingAuthResult = null
+                        cb.success(false)
+                    }
+
+                    override fun onAuthenticationFailed() {
+                        // System prompt remains open and lets the user retry.
+                    }
+                },
+            )
+            return
+        }
+
+        val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
+        @Suppress("DEPRECATION")
+        val intent = km?.createConfirmDeviceCredentialIntent("Injo", reason)
+        if (intent == null) {
+            result.success(false)
+            return
+        }
+        pendingAuthResult = result
+        @Suppress("DEPRECATION")
+        startActivityForResult(intent, REQ_CONFIRM_CREDENTIAL)
     }
 
     private fun launchBackupExport(
@@ -201,6 +296,11 @@ class MainActivity : FlutterActivity() {
             REQ_CAPTURE_IMAGE -> handleCameraImageResult(resultCode)
             REQ_EXPORT_BACKUP -> handleBackupExportResult(resultCode, data)
             REQ_IMPORT_BACKUP -> handleBackupImportResult(resultCode, data)
+            REQ_CONFIRM_CREDENTIAL -> {
+                val cb = pendingAuthResult ?: return
+                pendingAuthResult = null
+                cb.success(resultCode == Activity.RESULT_OK)
+            }
         }
     }
 
