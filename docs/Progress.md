@@ -1,9 +1,9 @@
 # Injo — Progress Log
 
 **Last updated:** 2027-01-02  
-**Active branch:** `main` *(v1.1 merged from `feat/v1.1-photos-calendar-todos`)*  
-**Current phase:** **v1.1 complete & merged into `main`**  
-**Next up for fresh session:** Optional v1.1.0 release APK / GitHub Release, `README.md` v1.1 refresh, or next feature branch.
+**Active branch:** `feat/v1.2-review-backup-lock-qol` *(branched from `main` / `v1.1.0`; merge only when approved)*  
+**Current phase:** Phase 7 (v1.2) in progress — starting **Slice 7.1**  
+**Next up for fresh session:** **Phase 7 / Slice 7.1** — Haptic whispers and inline quick-create in `#task` picker.
 
 ---
 
@@ -30,6 +30,12 @@
 | 6 | 6.6 | History story-style calendar & `/day/:date` | `[x]` Done | `5acac70` | Swipeable circular calendar, dots/`X / Y` pill, `DayDetailScreen`, 54/54 tests |
 | 6 | 6.7 | Markdown v2 metadata & full v1.1 verification | `[x]` Done | `aa46c5a` | v2 export/import metadata, 55/55 tests, debug APK built (23.7s), installed on `CPH2613` |
 | 6 | 6.8 | QA polish: image decode fix, declutter, tasks onboarding & About page | `[x]` Done | `7533dd5` | Fixed `decodeFile` bounds bug, removed example clutter, Todos info popup, 4-page onboarding, `/about` w/ bundled GitHub avatar |
+| 7 | 7.1 | Haptics & inline quick-create in `#task` picker | `[~]` In progress | — | Zero new packages |
+| 7 | 7.2 | Swipe-to-delete with lossless Undo SnackBar | `[ ]` Pending | — | Tasks + check-ins + deferred image delete |
+| 7 | 7.3 | Day Detail navigation arrows & swipe | `[ ]` Pending | — | Active-day `PageView` + `‹`/`›` |
+| 7 | 7.4 | Weekly & Monthly Review (`Day · Week · Month`) | `[ ]` Pending | — | Mood strip, blended bar, tasks completed |
+| 7 | 7.5 | Full `.zip` backup & restore (photos + tasks) | `[ ]` Pending | — | Native Android `ZipOutputStream`/`ZipInputStream` |
+| 7 | 7.6 | Biometric / Device PIN App Lock & verification | `[ ]` Pending | — | Native Android `BiometricPrompt` + `KeyguardManager` |
 
 Status key: `[ ]` Pending · `[~]` In progress · `[x]` Done (tested, committed, pushed) · `[!]` Blocked
 

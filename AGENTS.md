@@ -3,7 +3,7 @@ Spec: SPEC.md
 Plan: docs/implementationPlan.md
 Progress: docs/Progress.md
 Remote: https://github.com/1hp-Ronit/Injo.git
-Active branch: `main` (create feature branches for new work; merge into `main` only when the user approves)
+Active branch: `feat/v1.2-review-backup-lock-qol` (merge into `main` only when the user approves)
 Stack: Flutter 3.47.6 (Dart 3.13.5), Android-only (`com.injo.app`), Drift (SQLite), Riverpod, go_router, SharedPreferences, local notifications, url_launcher, Markdown export/import, native Android MethodChannels (document/media picker & camera)
 SDKs: Flutter `/mnt/storage/development/flutter/bin/flutter`, Android `/mnt/storage/Android/Sdk`
 Run checks: `/mnt/storage/development/flutter/bin/flutter analyze` and `/mnt/storage/development/flutter/bin/flutter test`
