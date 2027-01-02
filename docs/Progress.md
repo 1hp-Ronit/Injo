@@ -35,7 +35,8 @@
 | 7 | 7.3 | Day Detail navigation arrows & swipe | `[x]` Done | `4f3e373` | Active-day `PageView` + `‹`/`›` arrows, 4/4 history tests passed |
 | 7 | 7.4 | Weekly & Monthly Review (`Day · Week · Month`) | `[x]` Done | `c557cea` | `PeriodMoodStrip`, stat tiles (`check-ins`/`active days`/`tasks done`), 3/3 review tests |
 | 7 | 7.5 | Full `.zip` backup & restore (photos + tasks) | `[x]` Done | `629a14e` | Native `ZipOutputStream`/`ZipInputStream` + zip-slip guard + `BackupService`, 2/2 tests |
-| 7 | 7.6 | Biometric / Device PIN App Lock & verification | `[x]` Done | *(this commit)* | Native `BiometricPrompt`/`KeyguardManager`, `AppLockService`, 64/64 tests, debug APK built & installed |
+| 7 | 7.6 | Biometric / Device PIN App Lock & verification | `[x]` Done | `79fd4e0` | Native `BiometricPrompt`/`KeyguardManager`, `AppLockService`, 64/64 tests, debug APK built & installed |
+| 7 | 7.7 | Todos redesign & WebP image compression | `[x]` Done | *(this commit)* | Grouped rounded cards, progress summary card, `<= 1080 px` adaptive WebP (`<= 180 KB`), 64/64 tests |
 
 Status key: `[ ]` Pending · `[~]` In progress · `[x]` Done (tested, committed, pushed) · `[!]` Blocked
 
@@ -82,6 +83,7 @@ Status key: `[ ]` Pending · `[~]` In progress · `[x]` Done (tested, committed,
 - **2027-01-02 (Slice 7.4):** Added `watchEntriesInRange` / `watchCompletedCountInRange` queries, `PeriodMoodStrip` (7-day mood dot row for Week, vertical bar ribbon for Month), and `Day · Week · Month` segmented toggle on `ReviewScreen` with period steppers, blended mood bar, and `check-ins` / `active days` / `tasks done` stat tiles. Verified `flutter analyze` (No issues) and `review_test.dart` (3/3 passed).
 - **2027-01-02 (Slice 7.5):** Added native Android `com.injo.app/backup` (`ACTION_CREATE_DOCUMENT`/`ACTION_OPEN_DOCUMENT` with `ZipOutputStream`/`ZipInputStream` and canonical-path zip-slip guard), `BackupService` (JSON v2 merge restore, photo remapping, deduplication, status recompute), and `Backup (.zip)` / `Restore (.zip)` under `Settings → Your data`. Verified `flutter analyze` (No issues) and `backup_service_test.dart` (2/2 passed).
 - **2027-01-02 (Slice 7.6):** Added native Android `com.injo.app/auth` (`BiometricPrompt` API 28+, `BiometricManager` API 30+, `KeyguardManager` API 24–27 fallback), `USE_BIOMETRIC` permission, `AppLockService`, `appLockEnabled` setting, cold-start/resume lock overlay in `InjoApp`, and `Settings → Privacy → App lock`. Verified `flutter analyze` (No issues), `flutter test` (**64/64 passed**), and `flutter build apk --debug` (30.8s). Installed in-place on `CPH2613` (`ca829b23`); **do not merge to `main` until approved**.
+- **2027-01-02 (Slice 7.7):** Redesigned `TodosScreen` with a calm summary card (`active` / `open` / `done` counts + layered progress bar), rounded hairline-bordered section cards, soft status glyph badges, subtle edit chevrons, rotating collapsible `Earlier completed` card, and minimal empty-state emblem. Upgraded `MainActivity.kt` photo compression from `1600 px` JPEG 85% to `1080 px` lossy WebP (`72 → 40` adaptive loop targeting `<= 180 KB`, preserving existing `.jpg` files). Verified `flutter analyze` (No issues), `flutter test` (**64/64 passed**), and `flutter build apk --debug` (13.4s).
 
 ---
 

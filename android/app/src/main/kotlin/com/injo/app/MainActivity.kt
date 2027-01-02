@@ -18,6 +18,7 @@ import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
@@ -40,8 +41,10 @@ class MainActivity : FlutterActivity() {
         private const val REQ_EXPORT_BACKUP = 4105
         private const val REQ_IMPORT_BACKUP = 4106
         private const val REQ_CONFIRM_CREDENTIAL = 4107
-        private const val MAX_IMAGE_DIMENSION = 1600
-        private const val JPEG_QUALITY = 85
+        private const val MAX_IMAGE_DIMENSION = 1080
+        private const val MAX_IMAGE_BYTES = 180 * 1024
+        private const val INITIAL_WEBP_QUALITY = 72
+        private const val MIN_WEBP_QUALITY = 40
     }
 
     private var pendingMarkdownResult: MethodChannel.Result? = null
@@ -593,10 +596,26 @@ class MainActivity : FlutterActivity() {
         }
 
         val imagesDir = File(filesDir, "checkin_images").apply { mkdirs() }
-        val targetFile = File(imagesDir, "${UUID.randomUUID()}.jpg")
+        val targetFile = File(imagesDir, "${UUID.randomUUID()}.webp")
+        val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Bitmap.CompressFormat.WEBP_LOSSY
+        } else {
+            @Suppress("DEPRECATION")
+            Bitmap.CompressFormat.WEBP
+        }
         try {
+            val buffer = ByteArrayOutputStream()
+            var quality = INITIAL_WEBP_QUALITY
+            while (true) {
+                buffer.reset()
+                outputBitmap.compress(format, quality, buffer)
+                if (buffer.size() <= MAX_IMAGE_BYTES || quality <= MIN_WEBP_QUALITY) {
+                    break
+                }
+                quality = (quality - 10).coerceAtLeast(MIN_WEBP_QUALITY)
+            }
             FileOutputStream(targetFile).use { out ->
-                outputBitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, out)
+                buffer.writeTo(out)
             }
         } finally {
             outputBitmap.recycle()
