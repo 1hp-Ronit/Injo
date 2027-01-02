@@ -112,6 +112,8 @@ class CheckInRepository {
 
   Stream<String?> watchEarliestLocalDate() => _dao.watchEarliestLocalDate();
 
+  Stream<List<String>> watchActiveLocalDates() => _dao.watchActiveLocalDates();
+
   Future<String?> getEarliestLocalDate() => _dao.getEarliestLocalDate();
 
   Stream<Map<String, CalendarDaySummary>> watchMonthSummaries({
@@ -550,6 +552,10 @@ final pastCheckInDaysProvider = StreamProvider<List<CheckInDayGroup>>((ref) {
 
 final earliestCheckInDateProvider = StreamProvider<String?>((ref) {
   return ref.watch(checkInRepositoryProvider).watchEarliestLocalDate();
+});
+
+final activeLocalDatesProvider = StreamProvider<List<String>>((ref) {
+  return ref.watch(checkInRepositoryProvider).watchActiveLocalDates();
 });
 
 final calendarMonthSummariesProvider =

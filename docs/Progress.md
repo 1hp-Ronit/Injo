@@ -2,8 +2,8 @@
 
 **Last updated:** 2027-01-02  
 **Active branch:** `feat/v1.2-review-backup-lock-qol` *(branched from `main` / `v1.1.0`; merge only when approved)*  
-**Current phase:** Phase 7 (v1.2) in progress — **Slice 7.2** done, starting **Slice 7.3**  
-**Next up for fresh session:** **Phase 7 / Slice 7.3** — Day Detail navigation arrows (`‹` / `›`) and horizontal swipe between active days.
+**Current phase:** Phase 7 (v1.2) in progress — **Slice 7.3** done, starting **Slice 7.4**  
+**Next up for fresh session:** **Phase 7 / Slice 7.4** — Weekly & Monthly Review (`Day · Week · Month` toggle, period steppers, daily mood strip, tasks completed).
 
 ---
 
@@ -31,9 +31,9 @@
 | 6 | 6.7 | Markdown v2 metadata & full v1.1 verification | `[x]` Done | `aa46c5a` | v2 export/import metadata, 55/55 tests, debug APK built (23.7s), installed on `CPH2613` |
 | 6 | 6.8 | QA polish: image decode fix, declutter, tasks onboarding & About page | `[x]` Done | `7533dd5` | Fixed `decodeFile` bounds bug, removed example clutter, Todos info popup, 4-page onboarding, `/about` w/ bundled GitHub avatar |
 | 7 | 7.1 | Haptics & inline quick-create in `#task` picker | `[x]` Done | `81e004c` | `HapticFeedback.selectionClick()` + inline `+ New task`, analyze clean, test passed |
-| 7 | 7.2 | Swipe-to-delete with lossless Undo SnackBar | `[x]` Done | *(this commit)* | Tasks + check-ins `Dismissible`, deferred photo delete, 2/2 undo tests passed |
-| 7 | 7.3 | Day Detail navigation arrows & swipe | `[~]` In progress | — | Active-day `PageView` + `‹`/`›` |
-| 7 | 7.4 | Weekly & Monthly Review (`Day · Week · Month`) | `[ ]` Pending | — | Mood strip, blended bar, tasks completed |
+| 7 | 7.2 | Swipe-to-delete with lossless Undo SnackBar | `[x]` Done | `4da1613` | Tasks + check-ins `Dismissible`, deferred photo delete, 2/2 undo tests passed |
+| 7 | 7.3 | Day Detail navigation arrows & swipe | `[x]` Done | *(this commit)* | Active-day `PageView` + `‹`/`›` arrows, 4/4 history tests passed |
+| 7 | 7.4 | Weekly & Monthly Review (`Day · Week · Month`) | `[~]` In progress | — | Mood strip, blended bar, tasks completed |
 | 7 | 7.5 | Full `.zip` backup & restore (photos + tasks) | `[ ]` Pending | — | Native Android `ZipOutputStream`/`ZipInputStream` |
 | 7 | 7.6 | Biometric / Device PIN App Lock & verification | `[ ]` Pending | — | Native Android `BiometricPrompt` + `KeyguardManager` |
 
@@ -78,6 +78,7 @@ Status key: `[ ]` Pending · `[~]` In progress · `[x]` Done (tested, committed,
 - **2027-01-02 (Slice 6.8 / QA fixes):** Fixed `"Could not open image stream"` in `MainActivity.kt` (gallery stream opened synchronously while URI grant is valid and copied once to temp cache; checked `bounds.outWidth`/`outHeight` instead of `decodeStream`'s null bounds return). Removed verbose example text from `CheckInScreen`, `TodosScreen`, and `TaskEditorSheet`; added top-right `How tasks work` info popup on `TodosScreen`. Added 4th onboarding page (`Tasks move with your day.`) with `TasksOnboardingPreview`. Replaced inline Settings About section with compact `About` row opening dedicated `/about` `AboutScreen` featuring bundled `assets/images/dev_avatar.jpg` (offline-first). Verified `flutter analyze` (No issues), `flutter test` (**55/55 passed**), and `flutter build apk --debug` (30.9s).
 - **2027-01-02 (Slice 7.1):** Added `HapticFeedback.selectionClick()` on `InjoSwitch`, mood selection, and `#task` chip/status pill toggles; added inline `+ New task` quick-create row inside `TaskPickerPanel`. Verified `flutter analyze` (No issues) and `checkin_task_picker_test.dart` (2/2 passed).
 - **2027-01-02 (Slice 7.2):** Added `SwipeDeleteBackground`, `TaskRepository.deleteWithSnapshot` / `restoreSnapshot`, `CheckInRepository.restoreEntry`, and end-to-start `Dismissible` swipe-to-delete with lossless Undo SnackBar on `TodosScreen` and `TodayScreen` (deferring photo `.jpg` deletion until SnackBar expires without Undo). Verified `flutter analyze` (No issues) and `swipe_undo_test.dart` (2/2 passed).
+- **2027-01-02 (Slice 7.3):** Added `watchActiveLocalDates()` on `CheckInDao`/`CheckInRepository` and upgraded `DayDetailScreen` (`/day/:date`) to a horizontal `PageView` across active days with `‹` / `›` navigation arrows and live `Review` route tracking. Verified `flutter analyze` (No issues) and `history_calendar_test.dart` + `history_test.dart` (4/4 passed).
 
 ---
 

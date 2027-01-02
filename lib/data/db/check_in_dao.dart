@@ -80,6 +80,13 @@ class CheckInDao extends DatabaseAccessor<AppDatabase> with _$CheckInDaoMixin {
     return query.map((row) => row.read(checkIns.localDate)).watchSingleOrNull();
   }
 
+  Stream<List<String>> watchActiveLocalDates() {
+    final query = selectOnly(checkIns, distinct: true)
+      ..addColumns([checkIns.localDate])
+      ..orderBy([OrderingTerm.asc(checkIns.localDate)]);
+    return query.map((row) => row.read(checkIns.localDate)!).watch();
+  }
+
   Future<String?> getEarliestLocalDate() {
     final query = selectOnly(checkIns)
       ..addColumns([checkIns.localDate])
