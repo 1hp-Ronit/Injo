@@ -6,6 +6,7 @@ import '../../core/theme/app_typography.dart';
 import '../../core/theme/injo_palette.dart';
 import '../../core/utils/time_format.dart';
 import '../../core/widgets/pill_button.dart';
+import '../../core/widgets/task_status_pills.dart';
 import '../../core/widgets/timeline_entry_tile.dart';
 import '../../data/repositories/check_in_repository.dart';
 import '../checkin/widgets/image_viewer_screen.dart';
@@ -125,6 +126,11 @@ class TodayScreen extends ConsumerWidget {
                                 : palette.colorForMood(entries[i + 1].mood),
                             imagePath: entries[i].imagePath,
                             imageHeroTag: 'entry-photo-${entries[i].id}',
+                            footer: entries[i].taskUpdates.isEmpty
+                                ? null
+                                : TaskStatusPills(
+                                    updates: entries[i].taskUpdates,
+                                  ),
                             onImageTap: entries[i].imagePath == null
                                 ? null
                                 : () => context.push(

@@ -12,11 +12,14 @@ import '../../core/utils/time_format.dart';
 import '../../core/widgets/mood_icon.dart';
 import '../../core/widgets/pill_button.dart';
 import '../../data/models/mood.dart';
+import '../../data/models/task.dart';
 import '../../data/repositories/check_in_repository.dart';
 import '../../data/repositories/settings_repository.dart';
+import '../../data/repositories/task_repository.dart';
 import '../../data/services/image_attachment_service.dart';
 import '../../data/services/notification_service.dart';
 import 'widgets/image_viewer_screen.dart';
+import 'widgets/task_picker_panel.dart';
 
 class CheckInScreen extends ConsumerStatefulWidget {
   const CheckInScreen({
@@ -38,11 +41,18 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> {
   final _textController = TextEditingController();
   final _focusNode = FocusNode();
   final Set<String> _sessionPickedPaths = {};
+  final Map<String, TaskStatus> _stagedTaskUpdates = {};
+  final Map<String, String> _stagedTaskTitles = {};
+  static final _taskTokenRegex = RegExp(
+    r'(^|\s)#task(\b|$)',
+    caseSensitive: false,
+  );
 
   bool _loading = true;
   bool _saving = false;
   bool _saved = false;
   bool _isFirstOfDay = true;
+  bool _taskPickerOpen = false;
   DateTime _selectedTime = DateTime.now();
   Mood? _selectedMood;
   String? _imagePath;
@@ -51,7 +61,12 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> {
   late final ImageAttachmentService _imageService;
 
   bool get _isEditing => widget.entryId != null;
-  bool get _canSubmit => _textController.text.trim().isNotEmpty && !_saving;
+  bool get _hasTaskToken => _taskTokenRegex.hasMatch(_textController.text);
+  bool get _showTaskPicker => _taskPickerOpen || _hasTaskToken;
+  bool get _canSubmit =>
+      (_textController.text.trim().isNotEmpty ||
+          _stagedTaskUpdates.isNotEmpty) &&
+      !_saving;
 
   @override
   void initState() {
@@ -88,6 +103,10 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> {
       _selectedTime = entry.createdAt;
       _imagePath = entry.imagePath;
       _initialImagePath = entry.imagePath;
+      for (final update in entry.taskUpdates) {
+        _stagedTaskUpdates[update.taskId] = update.newStatus;
+        _stagedTaskTitles[update.taskId] = update.taskTitle;
+      }
       setState(() => _loading = false);
     } else {
       final todayKey = ref.read(todayDateKeyProvider);
@@ -202,10 +221,43 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> {
     setState(() => _imagePath = null);
   }
 
+  void _toggleStagedTask(TaskItem task, TaskStatus status) {
+    setState(() {
+      if (_stagedTaskUpdates[task.id] == status) {
+        _stagedTaskUpdates.remove(task.id);
+      } else {
+        _stagedTaskUpdates[task.id] = status;
+        _stagedTaskTitles[task.id] = task.title;
+      }
+    });
+  }
+
+  void _unstageTask(String taskId) {
+    setState(() => _stagedTaskUpdates.remove(taskId));
+  }
+
+  void _removeTaskTokenIfPresent() {
+    final text = _textController.text;
+    if (_taskTokenRegex.hasMatch(text)) {
+      final cleaned = text
+          .replaceAll(RegExp(r'(^|\s)#task(\b|$)', caseSensitive: false), ' ')
+          .replaceAll(RegExp(r' {2,}'), ' ')
+          .trim();
+      _textController.value = TextEditingValue(
+        text: cleaned,
+        selection: TextSelection.collapsed(offset: cleaned.length),
+      );
+    }
+  }
+
   Future<void> _submit() async {
     if (!_canSubmit) return;
     setState(() => _saving = true);
     final repo = ref.read(checkInRepositoryProvider);
+    final drafts = [
+      for (final entry in _stagedTaskUpdates.entries)
+        TaskUpdateDraft(taskId: entry.key, newStatus: entry.value),
+    ];
     try {
       if (_isEditing && _existing != null) {
         await repo.update(
@@ -215,6 +267,7 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> {
           createdAt: _selectedTime,
           updateImagePath: true,
           imagePath: _imagePath,
+          taskUpdates: drafts,
         );
       } else {
         await repo.create(
@@ -222,6 +275,7 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> {
           mood: _selectedMood,
           createdAt: _selectedTime,
           imagePath: _imagePath,
+          taskUpdates: drafts,
         );
       }
       _saved = true;
@@ -296,6 +350,7 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> {
     final use24Hour = InjoTimeFormat.use24Hour(context);
     final timeText =
         InjoTimeFormat.formatTime(_selectedTime, use24Hour: use24Hour);
+    final allTasks = ref.watch(allTasksProvider).asData?.value ?? const [];
 
     return Scaffold(
       resizeToAvoidBottomInset: true,
@@ -472,8 +527,50 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> {
                                     : 'Replace photo',
                                 onTap: _showPhotoOptions,
                               ),
+                              _ActionChip(
+                                icon: Icons.tag_rounded,
+                                label: 'task',
+                                active: _showTaskPicker ||
+                                    _stagedTaskUpdates.isNotEmpty,
+                                onTap: () => setState(() {
+                                  if (_showTaskPicker) {
+                                    _taskPickerOpen = false;
+                                    _removeTaskTokenIfPresent();
+                                  } else {
+                                    _taskPickerOpen = true;
+                                  }
+                                }),
+                              ),
                             ],
                           ),
+                          if (_showTaskPicker) ...[
+                            const SizedBox(height: 14),
+                            TaskPickerPanel(
+                              tasks: allTasks,
+                              stagedStatuses: _stagedTaskUpdates,
+                              onToggleStatus: _toggleStagedTask,
+                              onClose: () => setState(() {
+                                _taskPickerOpen = false;
+                                _removeTaskTokenIfPresent();
+                              }),
+                            ),
+                          ],
+                          if (_stagedTaskUpdates.isNotEmpty) ...[
+                            const SizedBox(height: 14),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                for (final entry in _stagedTaskUpdates.entries)
+                                  _StagedTaskPill(
+                                    title:
+                                        _stagedTaskTitles[entry.key] ?? 'Task',
+                                    status: entry.value,
+                                    onRemove: () => _unstageTask(entry.key),
+                                  ),
+                              ],
+                            ),
+                          ],
                           const SizedBox(height: 24),
                           Text(
                             'How do you feel?',
@@ -607,17 +704,21 @@ class _ActionChip extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
+    this.active = false,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
+  final bool active;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.injoPalette;
+    final fg = active ? palette.textPrimary : palette.textSecondary;
     return Semantics(
       button: true,
+      selected: active,
       label: label,
       child: InkWell(
         onTap: onTap,
@@ -626,20 +727,94 @@ class _ActionChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: palette.divider, width: 1),
+            color: active
+                ? palette.surfaceElevated.withValues(alpha: 0.7)
+                : Colors.transparent,
+            border: Border.all(
+              color: active ? palette.borderControl : palette.divider,
+              width: 1,
+            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 16, color: palette.textSecondary),
+              Icon(icon, size: 16, color: fg),
               const SizedBox(width: 7),
               Text(
                 label,
-                style: AppTypography.helper(palette.textSecondary),
+                style: AppTypography.helper(fg),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _StagedTaskPill extends StatelessWidget {
+  const _StagedTaskPill({
+    required this.title,
+    required this.status,
+    required this.onRemove,
+  });
+
+  final String title;
+  final TaskStatus status;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.injoPalette;
+    final isDone = status == TaskStatus.completed;
+    final accent = isDone
+        ? Mood.great.colorFor(palette.brightness)
+        : palette.accent;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 5, 6, 5),
+      decoration: BoxDecoration(
+        color: palette.surfaceElevated.withValues(alpha: 0.7),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+          color: Color.lerp(palette.divider, accent, 0.4) ?? palette.divider,
+          width: 1,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (isDone)
+            Icon(Icons.check_rounded, size: 13, color: accent)
+          else
+            Container(
+              width: 7,
+              height: 7,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: accent),
+            ),
+          const SizedBox(width: 6),
+          Text(
+            '$title · ${status.label}',
+            style: AppTypography.helper(palette.textPrimary).copyWith(
+              fontSize: 12.5,
+            ),
+          ),
+          const SizedBox(width: 4),
+          Semantics(
+            button: true,
+            label: 'Remove $title update',
+            child: GestureDetector(
+              onTap: onRemove,
+              child: Padding(
+                padding: const EdgeInsets.all(2),
+                child: Icon(
+                  Icons.close_rounded,
+                  size: 14,
+                  color: palette.textSecondary,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

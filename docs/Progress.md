@@ -2,8 +2,8 @@
 
 **Last updated:** 2027-01-02  
 **Active branch:** `feat/v1.1-photos-calendar-todos` *(branched from `main` / `v1.0.0`; merge only when approved)*  
-**Current phase:** Phase 6 (v1.1) in progress — **Slice 6.4** done, starting **Slice 6.5**  
-**Next up for fresh session:** **Phase 6 / Slice 6.5** — `#task` inline picker in Check-in composer, multi-task staged pills, and timeline task status pills.
+**Current phase:** Phase 6 (v1.1) in progress — **Slice 6.5** done, starting **Slice 6.6**  
+**Next up for fresh session:** **Phase 6 / Slice 6.6** — History story-style circular calendar grid (`CalendarMonthPage`), swipeable `PageView`, and `/day/:date` `DayDetailScreen`.
 
 ---
 
@@ -25,9 +25,9 @@
 | 6 | 6.1 | Drift schema v2 migration & task data layer | `[x]` Done | `669b524` | Schema v2 (`image_path`, `tasks`, `check_in_task_updates`), atomic migration, recompute, 44/44 tests |
 | 6 | 6.2 | Native Android media picker & camera channel | `[x]` Done | `2de668e` | `com.injo.app/media_picker`, `FileProvider`, `ExifInterface`, 1600px JPEG 85%, +3 unit tests |
 | 6 | 6.3 | Check-in photo, circular punch & image viewer | `[x]` Done | `2ce1f28` | `ImageViewerScreen` (`InteractiveViewer`+Hero), circular punch, orphan cleanup, 49/49 tests |
-| 6 | 6.4 | Todos tab & 5-tab navigation shell | `[x]` Done | *(this commit)* | `Today · Todos · Review · History · Settings`, read-only status sections, 51/51 tests |
-| 6 | 6.5 | `#task` inline picker & timeline status pills | `[~]` In progress | — | Multi-task updates per check-in |
-| 6 | 6.6 | History story-style calendar & `/day/:date` | `[ ]` Pending | — | Circular grid + Day Detail + Review link |
+| 6 | 6.4 | Todos tab & 5-tab navigation shell | `[x]` Done | `ff8772f` | `Today · Todos · Review · History · Settings`, read-only status sections, 51/51 tests |
+| 6 | 6.5 | `#task` inline picker & timeline status pills | `[x]` Done | *(this commit)* | `#task` token + chip, multi-task updates, empty-text+task submit, pills, 52/52 tests |
+| 6 | 6.6 | History story-style calendar & `/day/:date` | `[~]` In progress | — | Circular grid + Day Detail + Review link |
 | 6 | 6.7 | Markdown v2 metadata & full v1.1 verification | `[ ]` Pending | — | Merge to `main` only after user approval |
 
 Status key: `[ ]` Pending · `[~]` In progress · `[x]` Done (tested, committed, pushed) · `[!]` Blocked
@@ -65,6 +65,7 @@ Status key: `[ ]` Pending · `[~]` In progress · `[x]` Done (tested, committed,
 - **2027-01-02 (Slice 6.2):** Added native Android `com.injo.app/media_picker` (`ACTION_OPEN_DOCUMENT` gallery + `ACTION_IMAGE_CAPTURE` with `FileProvider` and zero `CAMERA` permission), background-thread `inJustDecodeBounds` downsample (`<= 1600 px`), `ExifInterface` rotation, JPEG `85%` storage in `filesDir/checkin_images/<uuid>.jpg`, and `ImageAttachmentService` (+ safe orphan deletion). Verified `flutter analyze` (No issues) and `image_attachment_service_test.dart` (3/3 passed).
 - **2027-01-02 (Slice 6.3):** Added `ImageViewerScreen` (`InteractiveViewer` `1×–4×`, Hero transition, matte dark scrim, `/image-viewer` route), right-side `48×48 dp` circular photo punch on `TimelineEntryTile` (independent tap handler + optional footer slot), and photo attachment/preview/remove/orphan-cleanup UI in `CheckInScreen` & `TodayScreen`. Verified `flutter analyze` (No issues) and `flutter test` (**49/49 passed**).
 - **2027-01-02 (Slice 6.4):** Added `InjoNavIconType.todos`, expanded shell to 5 tabs (`Today · Todos · Review · History · Settings`, compact `11.5 sp` labels), and built `TodosScreen` (`In progress`, `To do`, `Completed today`, collapsible `Earlier completed`, zero direct checkboxes) + `TaskEditorSheet` (add/rename/delete + `#task` hint). Verified `flutter analyze` (No issues) and `flutter test` (**51/51 passed**).
+- **2027-01-02 (Slice 6.5):** Added `TaskStatusPills`, `TaskPickerPanel`, `#task` token detection + manual `#task` chip in `CheckInScreen` (multi-task `In progress`/`Done` toggles, removable staged pills, submit enabled with text or `>= 1` staged task update), and timeline status pills on `TodayScreen`. Verified `flutter analyze` (No issues) and `flutter test` (**52/52 passed**, including edit/delete status reversion).
 
 ---
 
