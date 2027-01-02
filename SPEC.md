@@ -426,10 +426,13 @@ Scrollable `ListView` with sans-serif title `Settings` and four hairline-divided
 | `new_status` | `TEXT` | `'inProgress'` \| `'completed'` |
 | `created_at` | `INTEGER` (UTC epoch ms) | Matches owning check-in timestamp for canonical ordering |
 
-**Migration (`v1 → v2`):**
-- `ALTER TABLE check_ins ADD COLUMN image_path TEXT`
-- Create `tasks` and `check_in_task_updates` tables + indexes (existing v1 check-ins preserved intact).
+**Migration (`v1 → v2`) & Upgrade Safety Guarantees:**
+- Keep the exact same Android `applicationId` (`com.injo.app`), signing keystore, and Drift database name (`'injo'`) so updating from `v1.0.0` never wipes app data.
+- Wrap `onUpgrade` in a SQLite transaction: **never** drop, truncate, or recreate `check_ins`.
+  - `await m.addColumn(checkIns, checkIns.imagePath)` — existing rows automatically get `image_path = NULL` (no photo required).
+  - `await m.createTable(tasks)` and `await m.createTable(checkInTaskUpdates)` (+ indexes) — empty initially; existing check-ins have zero linked task updates and continue rendering normally on `Today`, `Review`, and `History`.
 - Enable SQLite foreign keys (`PRAGMA foreign_keys = ON`) in `MigrationStrategy.beforeOpen`.
+- Verify with an automated migration test that builds a raw `v1` SQLite database containing check-ins (no `image_path` column, no task tables), upgrades via `AppDatabase` (`schemaVersion = 2`), and asserts every row survives intact with `imagePath == null` and empty `taskUpdates`.
 
 **Task Status Consistency Rule:**
 - Whenever a check-in's task updates are added, edited, or deleted (including check-in deletion), recompute each affected task's `status`, `completedAt`, and `completedLocalDate` from the **latest remaining row** in `check_in_task_updates` ordered by `created_at DESC, id DESC`. If none remain, reset to `status = 'todo'`, `completedAt = null`, `completedLocalDate = null`.

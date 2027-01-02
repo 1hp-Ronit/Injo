@@ -117,7 +117,7 @@ For every slice below, follow this loop strictly:
 - Files: `lib/data/db/app_database.dart` (bump `schemaVersion` `1 → 2`, `onUpgrade`, `PRAGMA foreign_keys = ON`, `imagePath` column on `CheckIns`, new `Tasks` & `CheckInTaskUpdates` tables), `lib/data/db/check_in_dao.dart` (calendar month summary query: first image per day + dominant mood), `lib/data/db/task_dao.dart`, `lib/data/models/task.dart`, `lib/data/repositories/check_in_repository.dart`, `lib/data/repositories/task_repository.dart`.
 - Regenerate `.g.dart` via `dart run build_runner build`.
 - Ensure deleting/editing a check-in's task updates **recomputes canonical task status/completion date** from remaining latest update row (falling back to `todo`).
-- **Tests:** `test/migration_and_tasks_test.dart` — v1→v2 upgrade preserving existing check-ins, `tasks` CRUD, linking multiple tasks per check-in, check-in deletion reverting task status, and calendar month summary (first photo of day + dominant mood tie-break).
+- **Tests:** `test/migration_and_tasks_test.dart` — opens a real raw `v1` SQLite schema seeded with check-ins (no `image_path`, no task tables), upgrades via `AppDatabase` (`schemaVersion = 2`), asserts every existing row survives intact (`imagePath == null`, `taskUpdates == []`, all text/mood/timestamps/dates preserved), plus `tasks` CRUD, linking multiple tasks per check-in, check-in deletion reverting task status, and calendar month summary (first photo of day + dominant mood tie-break).
 - **Commit:** `feat(data): bump drift schema to v2 for images and task updates` → push to branch.
 
 ### Slice 6.2 — Native Android Media Picker & Camera Service
