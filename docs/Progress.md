@@ -2,8 +2,8 @@
 
 **Last updated:** 2027-01-02  
 **Active branch:** `feat/v1.2-review-backup-lock-qol` *(branched from `main` / `v1.1.0`; merge only when approved)*  
-**Current phase:** Phase 7 (v1.2) in progress — starting **Slice 7.1**  
-**Next up for fresh session:** **Phase 7 / Slice 7.1** — Haptic whispers and inline quick-create in `#task` picker.
+**Current phase:** Phase 7 (v1.2) in progress — **Slice 7.1** done, starting **Slice 7.2**  
+**Next up for fresh session:** **Phase 7 / Slice 7.2** — Swipe-to-delete with lossless Undo SnackBar for tasks and check-ins.
 
 ---
 
@@ -30,8 +30,8 @@
 | 6 | 6.6 | History story-style calendar & `/day/:date` | `[x]` Done | `5acac70` | Swipeable circular calendar, dots/`X / Y` pill, `DayDetailScreen`, 54/54 tests |
 | 6 | 6.7 | Markdown v2 metadata & full v1.1 verification | `[x]` Done | `aa46c5a` | v2 export/import metadata, 55/55 tests, debug APK built (23.7s), installed on `CPH2613` |
 | 6 | 6.8 | QA polish: image decode fix, declutter, tasks onboarding & About page | `[x]` Done | `7533dd5` | Fixed `decodeFile` bounds bug, removed example clutter, Todos info popup, 4-page onboarding, `/about` w/ bundled GitHub avatar |
-| 7 | 7.1 | Haptics & inline quick-create in `#task` picker | `[~]` In progress | — | Zero new packages |
-| 7 | 7.2 | Swipe-to-delete with lossless Undo SnackBar | `[ ]` Pending | — | Tasks + check-ins + deferred image delete |
+| 7 | 7.1 | Haptics & inline quick-create in `#task` picker | `[x]` Done | *(this commit)* | `HapticFeedback.selectionClick()` + inline `+ New task`, analyze clean, test passed |
+| 7 | 7.2 | Swipe-to-delete with lossless Undo SnackBar | `[~]` In progress | — | Tasks + check-ins + deferred image delete |
 | 7 | 7.3 | Day Detail navigation arrows & swipe | `[ ]` Pending | — | Active-day `PageView` + `‹`/`›` |
 | 7 | 7.4 | Weekly & Monthly Review (`Day · Week · Month`) | `[ ]` Pending | — | Mood strip, blended bar, tasks completed |
 | 7 | 7.5 | Full `.zip` backup & restore (photos + tasks) | `[ ]` Pending | — | Native Android `ZipOutputStream`/`ZipInputStream` |
@@ -76,6 +76,7 @@ Status key: `[ ]` Pending · `[~]` In progress · `[x]` Done (tested, committed,
 - **2027-01-02 (Slice 6.6):** Replaced scrolling History list with swipeable story-archive-style circular calendar (`CalendarMonthPage`, `MMMM yyyy`, `Sun`–`Sat`, photo+mood ring / elevated number+mood ring / faint empty day / today highlight, bottom dots or `X / Y` pill for `>12` months) and `/day/:date` `DayDetailScreen` (thread, photo punches, task pills, `Review` shortcut). Added `excludeSemantics: true` on day cells for crisp accessibility. Verified `flutter analyze` (No issues) and `flutter test` (**54/54 passed**).
 - **2027-01-02 (Slice 6.7):** Updated `MarkdownExportService` to emit optional indented `- *Task:* ...` and ``- *Image:* `...` `` lines (and handle task-only empty notes cleanly), and updated `MarkdownImportService` to ignore those metadata lines without polluting imported notes (keeping v1 `.md` compatibility). Verified `flutter analyze` (No issues), `flutter test` (**55/55 passed**), and `flutter build apk --debug` (23.7s). Ready for hands-on QA on `CPH2613` (`ca829b23`); **do not merge to `main` until approved**.
 - **2027-01-02 (Slice 6.8 / QA fixes):** Fixed `"Could not open image stream"` in `MainActivity.kt` (gallery stream opened synchronously while URI grant is valid and copied once to temp cache; checked `bounds.outWidth`/`outHeight` instead of `decodeStream`'s null bounds return). Removed verbose example text from `CheckInScreen`, `TodosScreen`, and `TaskEditorSheet`; added top-right `How tasks work` info popup on `TodosScreen`. Added 4th onboarding page (`Tasks move with your day.`) with `TasksOnboardingPreview`. Replaced inline Settings About section with compact `About` row opening dedicated `/about` `AboutScreen` featuring bundled `assets/images/dev_avatar.jpg` (offline-first). Verified `flutter analyze` (No issues), `flutter test` (**55/55 passed**), and `flutter build apk --debug` (30.9s).
+- **2027-01-02 (Slice 7.1):** Added `HapticFeedback.selectionClick()` on `InjoSwitch`, mood selection, and `#task` chip/status pill toggles; added inline `+ New task` quick-create row inside `TaskPickerPanel`. Verified `flutter analyze` (No issues) and `checkin_task_picker_test.dart` (2/2 passed).
 
 ---
 

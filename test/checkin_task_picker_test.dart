@@ -131,4 +131,63 @@ void main() {
       await db.close();
     },
   );
+
+  testWidgets(
+    'inline quick-create inside #task picker creates task without leaving composer',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({'onboardingComplete': true});
+      final prefs = await SharedPreferences.getInstance();
+      final db = AppDatabase(NativeDatabase.memory());
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            appDatabaseProvider.overrideWithValue(db),
+          ],
+          child: const InjoApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Check in'));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('task'));
+      await tester.tap(find.text('task'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('No open tasks yet.'), findsOneWidget);
+      await tester.tap(find.text('New task'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.widgetWithText(TextField, 'New task title'),
+        'Quick task',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Quick task'), findsOneWidget);
+      final quickRow = find.ancestor(
+        of: find.text('Quick task'),
+        matching: find.byType(Row),
+      );
+      await tester.tap(
+        find.descendant(of: quickRow, matching: find.text('In progress')),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Done').last);
+      await tester.tap(find.text('Done').last);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Quick task · In progress'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(milliseconds: 10));
+      await db.close();
+    },
+  );
 }

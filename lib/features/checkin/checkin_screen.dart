@@ -527,14 +527,17 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> {
                                 label: 'task',
                                 active: _showTaskPicker ||
                                     _stagedTaskUpdates.isNotEmpty,
-                                onTap: () => setState(() {
-                                  if (_showTaskPicker) {
-                                    _taskPickerOpen = false;
-                                    _removeTaskTokenIfPresent();
-                                  } else {
-                                    _taskPickerOpen = true;
-                                  }
-                                }),
+                                onTap: () {
+                                  HapticFeedback.selectionClick();
+                                  setState(() {
+                                    if (_showTaskPicker) {
+                                      _taskPickerOpen = false;
+                                      _removeTaskTokenIfPresent();
+                                    } else {
+                                      _taskPickerOpen = true;
+                                    }
+                                  });
+                                },
                               ),
                             ],
                           ),
@@ -544,6 +547,9 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> {
                               tasks: allTasks,
                               stagedStatuses: _stagedTaskUpdates,
                               onToggleStatus: _toggleStagedTask,
+                              onQuickCreate: (title) => ref
+                                  .read(taskRepositoryProvider)
+                                  .create(title: title),
                               onClose: () => setState(() {
                                 _taskPickerOpen = false;
                                 _removeTaskTokenIfPresent();
@@ -580,10 +586,13 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> {
                                 _MoodSelectButton(
                                   mood: mood,
                                   selected: _selectedMood == mood,
-                                  onTap: () => setState(() {
-                                    _selectedMood =
-                                        _selectedMood == mood ? null : mood;
-                                  }),
+                                  onTap: () {
+                                    HapticFeedback.selectionClick();
+                                    setState(() {
+                                      _selectedMood =
+                                          _selectedMood == mood ? null : mood;
+                                    });
+                                  },
                                 ),
                             ],
                           ),
