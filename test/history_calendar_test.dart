@@ -134,4 +134,61 @@ void main() {
       await db.close();
     },
   );
+
+  testWidgets(
+    'Day Detail navigates between active days via arrows and swipe',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({'onboardingComplete': true});
+      final prefs = await SharedPreferences.getInstance();
+      final db = AppDatabase(NativeDatabase.memory());
+      final repo = CheckInRepository(db.checkInDao, taskDao: db.taskDao);
+
+      final now = DateTime.now();
+      final day1 = DateTime(now.year, now.month, 1);
+      final day2 = DateTime(now.year, now.month, 2);
+
+      await repo.create(
+        content: 'First day memory',
+        createdAt: DateTime(day1.year, day1.month, day1.day, 10, 0),
+      );
+      await repo.create(
+        content: 'Second day memory',
+        createdAt: DateTime(day2.year, day2.month, day2.day, 10, 0),
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            appDatabaseProvider.overrideWithValue(db),
+          ],
+          child: const InjoApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('History'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.bySemanticsLabel('${InjoTimeFormat.fullDate(day1)}, 1 check-in'),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('First day memory'), findsOneWidget);
+
+      // Tap Next day arrow.
+      await tester.tap(find.byTooltip('Next day'));
+      await tester.pumpAndSettle();
+      expect(find.text('Second day memory'), findsOneWidget);
+
+      // Swipe back to Previous day.
+      await tester.drag(find.byType(PageView), const Offset(500, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('First day memory'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(milliseconds: 10));
+      await db.close();
+    },
+  );
 }

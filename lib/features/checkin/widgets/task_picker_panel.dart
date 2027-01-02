@@ -1,31 +1,67 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/injo_palette.dart';
 import '../../../data/models/mood.dart';
 import '../../../data/models/task.dart';
 
-class TaskPickerPanel extends StatelessWidget {
+class TaskPickerPanel extends StatefulWidget {
   const TaskPickerPanel({
     super.key,
     required this.tasks,
     required this.stagedStatuses,
     required this.onToggleStatus,
+    this.onQuickCreate,
     this.onClose,
   });
 
   final List<TaskItem> tasks;
   final Map<String, TaskStatus> stagedStatuses;
   final void Function(TaskItem task, TaskStatus status) onToggleStatus;
+  final Future<TaskItem?> Function(String title)? onQuickCreate;
   final VoidCallback? onClose;
+
+  @override
+  State<TaskPickerPanel> createState() => _TaskPickerPanelState();
+}
+
+class _TaskPickerPanelState extends State<TaskPickerPanel> {
+  final _newTaskController = TextEditingController();
+  bool _adding = false;
+  bool _submitting = false;
+
+  @override
+  void dispose() {
+    _newTaskController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submitQuickCreate() async {
+    final title = _newTaskController.text.trim();
+    final creator = widget.onQuickCreate;
+    if (title.isEmpty || creator == null || _submitting) return;
+    setState(() => _submitting = true);
+    try {
+      HapticFeedback.selectionClick();
+      final created = await creator(title);
+      if (!mounted) return;
+      if (created != null) {
+        _newTaskController.clear();
+        setState(() => _adding = false);
+      }
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final palette = context.injoPalette;
     final visibleTasks = [
-      for (final task in tasks)
+      for (final task in widget.tasks)
         if (task.status != TaskStatus.completed ||
-            stagedStatuses.containsKey(task.id))
+            widget.stagedStatuses.containsKey(task.id))
           task,
     ];
 
@@ -49,12 +85,12 @@ class TaskPickerPanel extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              if (onClose != null)
+              if (widget.onClose != null)
                 Semantics(
                   button: true,
                   label: 'Close task picker',
                   child: GestureDetector(
-                    onTap: onClose,
+                    onTap: widget.onClose,
                     child: Icon(
                       Icons.close_rounded,
                       size: 16,
@@ -65,11 +101,11 @@ class TaskPickerPanel extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          if (visibleTasks.isEmpty)
+          if (visibleTasks.isEmpty && !_adding)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
+              padding: const EdgeInsets.symmetric(vertical: 4),
               child: Text(
-                'No open tasks yet. Add tasks from the Todos tab.',
+                'No open tasks yet.',
                 style: AppTypography.helper(palette.textSecondary),
               ),
             )
@@ -79,11 +115,85 @@ class TaskPickerPanel extends StatelessWidget {
                 Divider(height: 12, thickness: 1, color: palette.divider),
               _TaskPickerRow(
                 task: visibleTasks[i],
-                stagedStatus: stagedStatuses[visibleTasks[i].id],
-                onToggleStatus: (status) =>
-                    onToggleStatus(visibleTasks[i], status),
+                stagedStatus: widget.stagedStatuses[visibleTasks[i].id],
+                onToggleStatus: (status) {
+                  HapticFeedback.selectionClick();
+                  widget.onToggleStatus(visibleTasks[i], status);
+                },
               ),
             ],
+          if (widget.onQuickCreate != null) ...[
+            if (visibleTasks.isNotEmpty || _adding)
+              Divider(height: 16, thickness: 1, color: palette.divider),
+            if (_adding)
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _newTaskController,
+                      autofocus: true,
+                      textCapitalization: TextCapitalization.sentences,
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (_) => _submitQuickCreate(),
+                      onChanged: (_) => setState(() {}),
+                      style: AppTypography.helper(palette.textPrimary)
+                          .copyWith(fontSize: 14),
+                      decoration: InputDecoration(
+                        hintText: 'New task title',
+                        hintStyle: AppTypography.helper(
+                          palette.textSecondary.withValues(alpha: 0.7),
+                        ),
+                        isDense: true,
+                        border: InputBorder.none,
+                        contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: _newTaskController.text.trim().isEmpty ||
+                            _submitting
+                        ? null
+                        : _submitQuickCreate,
+                    style: TextButton.styleFrom(
+                      foregroundColor: palette.textPrimary,
+                      minimumSize: const Size(0, 32),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                    ),
+                    child: const Text('Add'),
+                  ),
+                ],
+              )
+            else
+              Semantics(
+                button: true,
+                label: 'New task',
+                child: InkWell(
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    setState(() => _adding = true);
+                  },
+                  borderRadius: BorderRadius.circular(8),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.add_rounded,
+                          size: 16,
+                          color: palette.textSecondary,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          'New task',
+                          style: AppTypography.helper(palette.textSecondary),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ],
       ),
     );

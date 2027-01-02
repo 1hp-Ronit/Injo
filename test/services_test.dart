@@ -245,12 +245,24 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
-    final intervalSwitch = find.byType(InjoSwitch).last;
+    final intervalRow = find.ancestor(
+      of: find.text('Remind me to check in'),
+      matching: find.byType(Row),
+    );
+    final intervalSwitch = find.descendant(
+      of: intervalRow,
+      matching: find.byType(InjoSwitch),
+    );
     await tester.ensureVisible(intervalSwitch);
     await tester.pumpAndSettle();
     await tester.tap(intervalSwitch);
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.text('120 min'),
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.ensureVisible(find.text('120 min'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('120 min'));

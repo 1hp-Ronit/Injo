@@ -27,6 +27,20 @@ class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
         .watch();
   }
 
+  Stream<int> watchCompletedCountInRange({
+    required String startLocalDate,
+    required String endLocalDate,
+  }) {
+    final query = select(tasks)
+      ..where(
+        (t) =>
+            t.status.equals('completed') &
+            t.completedLocalDate.isBiggerOrEqualValue(startLocalDate) &
+            t.completedLocalDate.isSmallerOrEqualValue(endLocalDate),
+      );
+    return query.watch().map((rows) => rows.length);
+  }
+
   Future<List<Task>> getAllTasks() {
     return (select(tasks)
           ..orderBy([
@@ -78,9 +92,28 @@ class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
     return (delete(tasks)..where((t) => t.id.equals(id))).go();
   }
 
+  Future<List<CheckInTaskUpdate>> getAllUpdates() {
+    return (select(checkInTaskUpdates)
+          ..orderBy([
+            (t) => OrderingTerm.asc(t.createdAt),
+            (t) => OrderingTerm.asc(t.id),
+          ]))
+        .get();
+  }
+
   Future<List<CheckInTaskUpdate>> getUpdatesForCheckIn(String checkInId) {
     return (select(checkInTaskUpdates)
           ..where((t) => t.checkInId.equals(checkInId))
+          ..orderBy([
+            (t) => OrderingTerm.asc(t.createdAt),
+            (t) => OrderingTerm.asc(t.id),
+          ]))
+        .get();
+  }
+
+  Future<List<CheckInTaskUpdate>> getUpdatesForTask(String taskId) {
+    return (select(checkInTaskUpdates)
+          ..where((t) => t.taskId.equals(taskId))
           ..orderBy([
             (t) => OrderingTerm.asc(t.createdAt),
             (t) => OrderingTerm.asc(t.id),

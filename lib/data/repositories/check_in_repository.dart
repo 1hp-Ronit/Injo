@@ -112,6 +112,8 @@ class CheckInRepository {
 
   Stream<String?> watchEarliestLocalDate() => _dao.watchEarliestLocalDate();
 
+  Stream<List<String>> watchActiveLocalDates() => _dao.watchActiveLocalDates();
+
   Future<String?> getEarliestLocalDate() => _dao.getEarliestLocalDate();
 
   Stream<Map<String, CalendarDaySummary>> watchMonthSummaries({
@@ -125,6 +127,19 @@ class CheckInRepository {
           endLocalDate: bounds.end,
         )
         .map(summarizeCalendarDays);
+  }
+
+  Stream<List<CheckInEntry>> watchEntriesInRange({
+    required String startLocalDate,
+    required String endLocalDate,
+  }) {
+    return _dao.watchJournalTables().asyncMap((_) async {
+      final rows = await _dao.getForDateRange(
+        startLocalDate: startLocalDate,
+        endLocalDate: endLocalDate,
+      );
+      return _attachTaskUpdates(rows);
+    });
   }
 
   Future<Map<String, CalendarDaySummary>> getMonthSummaries({
@@ -301,6 +316,45 @@ class CheckInRepository {
       final existingUpdates = await _taskDao.getUpdatesForCheckIn(id);
       final affectedTaskIds = existingUpdates.map((u) => u.taskId).toSet();
       await _dao.deleteEntry(id);
+      for (final taskId in affectedTaskIds) {
+        await _recomputeTaskStatus(taskId);
+      }
+    });
+  }
+
+  Future<void> restoreEntry(CheckInEntry entry) async {
+    final createdAtUtcMs = entry.createdAt.toUtc().millisecondsSinceEpoch;
+    final updatedAtUtcMs = entry.updatedAt?.toUtc().millisecondsSinceEpoch;
+    await _dao.attachedDatabase.transaction(() async {
+      await _dao.insertEntry(
+        CheckInsCompanion.insert(
+          id: entry.id,
+          content: entry.content,
+          mood: Value(entry.mood?.value),
+          createdAt: createdAtUtcMs,
+          localDate: entry.localDate,
+          updatedAt: Value(updatedAtUtcMs),
+          imagePath: Value(entry.imagePath),
+        ),
+      );
+      final validUpdates = <CheckInTaskUpdatesCompanion>[];
+      final affectedTaskIds = <String>{};
+      for (final u in entry.taskUpdates) {
+        final task = await _taskDao.getTaskById(u.taskId);
+        if (task != null) {
+          validUpdates.add(
+            CheckInTaskUpdatesCompanion.insert(
+              id: u.id,
+              checkInId: entry.id,
+              taskId: u.taskId,
+              newStatus: u.newStatus.dbValue,
+              createdAt: u.createdAt.toUtc().millisecondsSinceEpoch,
+            ),
+          );
+          affectedTaskIds.add(u.taskId);
+        }
+      }
+      await _taskDao.insertUpdates(validUpdates);
       for (final taskId in affectedTaskIds) {
         await _recomputeTaskStatus(taskId);
       }
@@ -513,6 +567,10 @@ final earliestCheckInDateProvider = StreamProvider<String?>((ref) {
   return ref.watch(checkInRepositoryProvider).watchEarliestLocalDate();
 });
 
+final activeLocalDatesProvider = StreamProvider<List<String>>((ref) {
+  return ref.watch(checkInRepositoryProvider).watchActiveLocalDates();
+});
+
 final calendarMonthSummariesProvider =
     StreamProvider.family<Map<String, CalendarDaySummary>, ({int year, int month})>(
   (ref, target) {
@@ -522,3 +580,11 @@ final calendarMonthSummariesProvider =
         );
   },
 );
+
+final checkInsInRangeProvider = StreamProvider.family<
+    List<CheckInEntry>, ({String start, String end})>((ref, range) {
+  return ref.watch(checkInRepositoryProvider).watchEntriesInRange(
+        startLocalDate: range.start,
+        endLocalDate: range.end,
+      );
+});

@@ -10,6 +10,8 @@ import '../../core/widgets/injo_switch.dart';
 import '../../data/models/app_settings.dart';
 import '../../data/repositories/check_in_repository.dart';
 import '../../data/repositories/settings_repository.dart';
+import '../../data/services/app_lock_service.dart';
+import '../../data/services/backup_service.dart';
 import '../../data/services/markdown_export_service.dart';
 import '../../data/services/markdown_import_service.dart';
 import '../../data/services/notification_service.dart';
@@ -114,6 +116,76 @@ class SettingsScreen extends ConsumerWidget {
           const SnackBar(
             content: Text('Could not read the selected file.'),
           ),
+        );
+      }
+    }
+  }
+
+  Future<void> _toggleAppLock(
+    BuildContext context,
+    WidgetRef ref,
+    bool next,
+  ) async {
+    final lockService = ref.read(appLockServiceProvider);
+    final available = await lockService.canAuthenticate();
+    if (!available) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Set up a fingerprint, face unlock, or screen lock in Android settings first.',
+            ),
+          ),
+        );
+      }
+      return;
+    }
+    final authenticated = await lockService.authenticate(
+      reason: next ? 'Enable App lock' : 'Disable App lock',
+    );
+    if (!authenticated) return;
+    await ref.read(settingsControllerProvider.notifier).setAppLockEnabled(next);
+  }
+
+  Future<void> _exportBackupZip(BuildContext context, WidgetRef ref) async {
+    final db = ref.read(appDatabaseProvider);
+    try {
+      final saved = await ref.read(backupServiceProvider).exportZip(db);
+      if (saved && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Backup archive saved.')),
+        );
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not save backup archive.')),
+        );
+      }
+    }
+  }
+
+  Future<void> _importBackupZip(BuildContext context, WidgetRef ref) async {
+    final db = ref.read(appDatabaseProvider);
+    try {
+      final result = await ref.read(backupServiceProvider).importZip(db);
+      if (result == null || !context.mounted) return;
+      final parts = <String>[
+        '${result.checkInsAdded} check-in${result.checkInsAdded == 1 ? '' : 's'}',
+        '${result.tasksAdded} task${result.tasksAdded == 1 ? '' : 's'}',
+        if (result.imagesRestored > 0)
+          '${result.imagesRestored} photo${result.imagesRestored == 1 ? '' : 's'}',
+      ];
+      final summary = result.checkInsAdded == 0 && result.tasksAdded == 0
+          ? 'Everything from that backup is already present.'
+          : 'Restored ${parts.join(', ')}.';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(summary)),
+      );
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not restore backup archive.')),
         );
       }
     }
@@ -271,6 +343,16 @@ class SettingsScreen extends ConsumerWidget {
           secondChild: const SizedBox.shrink(),
         ),
         const SizedBox(height: 28),
+        const _SectionHeader(label: 'Privacy'),
+        const SizedBox(height: 16),
+        _ReminderToggleRow(
+          title: 'App lock',
+          subtitle:
+              'Lock Injo with your fingerprint, face, or device PIN when reopened.',
+          value: settings.appLockEnabled,
+          onChanged: (next) => _toggleAppLock(context, ref, next),
+        ),
+        const SizedBox(height: 28),
         const _SectionHeader(label: 'Your data'),
         const SizedBox(height: 14),
         InkWell(
@@ -316,6 +398,50 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
         ),
+        const SizedBox(height: 16),
+        InkWell(
+          onTap: () => _exportBackupZip(context, ref),
+          borderRadius: BorderRadius.circular(10),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Backup (.zip)',
+                  style: AppTypography.rowTitle(palette.textPrimary),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Save all check-ins, tasks, and photos in one local archive.',
+                  style: AppTypography.helper(palette.textSecondary),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        InkWell(
+          onTap: () => _importBackupZip(context, ref),
+          borderRadius: BorderRadius.circular(10),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Restore (.zip)',
+                  style: AppTypography.rowTitle(palette.textPrimary),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Merge check-ins, tasks, and photos from a backup archive.',
+                  style: AppTypography.helper(palette.textSecondary),
+                ),
+              ],
+            ),
+          ),
+        ),
         const SizedBox(height: 24),
         Divider(height: 1, thickness: 1, color: palette.divider),
         const SizedBox(height: 12),
@@ -336,7 +462,7 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                   ),
                   Text(
-                    'Injo 1.1.0',
+                    'Injo 1.2.0',
                     style: AppTypography.helper(palette.textSecondary),
                   ),
                   const SizedBox(width: 6),

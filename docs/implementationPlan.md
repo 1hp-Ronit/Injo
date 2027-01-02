@@ -151,3 +151,39 @@ For every slice below, follow this loop strictly:
 - Run full `flutter analyze`, `flutter test`, and `flutter build apk --debug` (plus `adb` install & hands-on QA on `CPH2613` once connected).
 - Update `docs/Progress.md` and `README.md` (document v1.1 features once user approves merging).
 - **Commit:** `feat(data): support v2 markdown metadata and verify v1.1 branch` → push to branch.
+
+---
+
+## Phase 7 — v1.2 Features & QoL (Branch: `feat/v1.2-review-backup-lock-qol`)
+
+> **Branch rule:** All slices below commit and push to `origin/feat/v1.2-review-backup-lock-qol`. Do **not** merge to `main` until the user approves.  
+> **Dependencies rule:** Zero new Flutter packages (uses native Android `ZipOutputStream`/`ZipInputStream` + `BiometricPrompt`/`KeyguardManager` `MethodChannel`s).
+
+### Slice 7.1 — Haptic Whispers & Inline Quick-Create in `#task` Picker
+- Add `HapticFeedback.selectionClick()` on mood icon selection, `#task` pill toggle, and `InjoSwitch` flip.
+- Add inline `+ New task` row inside `TaskPickerPanel` so users can add a task without leaving the Check-in composer.
+- **Commit:** `feat(ux): add light haptics and inline quick-create in #task picker` → push.
+
+### Slice 7.2 — Swipe-to-Delete with Undo SnackBar (Tasks & Check-ins)
+- Add end-to-start `Dismissible` swipe-to-delete on task rows (`TodosScreen`) and check-in rows (`TodayScreen`, `DayDetailScreen`), with an `Undo` SnackBar that losslessly restores the deleted item (and linked task updates / deferred photo deletion).
+- **Commit:** `feat(ux): add swipe-to-delete with lossless undo snackbar` → push.
+
+### Slice 7.3 — Day Detail Navigation Arrows & Horizontal Swipe
+- Add `watchActiveLocalDates()` to `CheckInDao`/`CheckInRepository`.
+- Update `DayDetailScreen` (`/day/:date`) with `PageView` across active days + quiet `‹` / `›` header arrows and live `Review` target tracking.
+- **Commit:** `feat(history): add day-to-day swipe and arrows on Day Detail` → push.
+
+### Slice 7.4 — Weekly & Monthly Review (`Day · Week · Month`)
+- Add range queries for check-ins and tasks completed in `[startLocalDate, endLocalDate]`.
+- Add `Day · Week · Month` segmented toggle on `ReviewScreen`, period steppers (`‹` / `›`), daily mood-dot strip, blended mood bar, total check-ins, active days, and tasks completed.
+- **Commit:** `feat(review): add weekly and monthly review modes` → push.
+
+### Slice 7.5 — Full Backup & Restore (`.zip` with Photos + Tasks)
+- Native Android `com.injo.app/backup` channel (`ZipOutputStream`/`ZipInputStream` + SAF create/open + zip-slip protection) and Dart `BackupService` (JSON v2 merge restore with deduplication, image remapping, and status recomputation).
+- Wire `Backup (.zip)` and `Restore (.zip)` under `Settings → Your data`.
+- **Commit:** `feat(backup): add local zip backup and restore with photos and tasks` → push.
+
+### Slice 7.6 — App Lock (Biometric / Device PIN) & Full Verification
+- Native Android `com.injo.app/auth` channel (`BiometricPrompt` / `KeyguardManager` fallback), `appLockEnabled` setting, `AppLockGate` overlay on cold start & resume, and `Settings → Privacy → App lock` switch.
+- Full `flutter analyze`, `flutter test`, debug APK build, and in-place `adb install -r` QA on `CPH2613`.
+- **Commit:** `feat(security): add biometric/PIN app lock and verify v1.2 branch` → push.

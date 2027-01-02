@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/injo_palette.dart';
 
@@ -35,7 +36,12 @@ class InjoSwitch extends StatelessWidget {
       label: semanticLabel,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: enabled ? () => onChanged!(!value) : null,
+        onTap: enabled
+            ? () {
+                HapticFeedback.selectionClick();
+                onChanged!(!value);
+              }
+            : null,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: AnimatedContainer(
