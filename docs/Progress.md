@@ -2,8 +2,8 @@
 
 **Last updated:** 2027-01-02  
 **Active branch:** `feat/v1.1-photos-calendar-todos` *(branched from `main` / `v1.0.0`; merge only when approved)*  
-**Current phase:** Phase 6 (v1.1) in progress — **Slice 6.2** done, starting **Slice 6.3**  
-**Next up for fresh session:** **Phase 6 / Slice 6.3** — Check-in image attachment UI, circular photo punch, and full-screen `ImageViewerScreen`.
+**Current phase:** Phase 6 (v1.1) in progress — **Slice 6.3** done, starting **Slice 6.4**  
+**Next up for fresh session:** **Phase 6 / Slice 6.4** — `Todos` tab (read-only status, sections, add/rename/delete sheet) and 5-tab navigation shell (`Today · Todos · Review · History · Settings`).
 
 ---
 
@@ -23,9 +23,9 @@
 | 4 | 4.2 | Reminders, notifications & Markdown export | `[x]` Done | `e3b2e27` | `ReminderPlanner`, `NotificationService`, boot receiver, interval chips, `.md` export, 38/38 tests |
 | 5 | 5.1 | Full verification, emulator smoke test & polish | `[x]` Done | `e3b2e27` | `flutter analyze` clean, 38/38 tests, debug APK built & installed on `CPH2613` via `adb` |
 | 6 | 6.1 | Drift schema v2 migration & task data layer | `[x]` Done | `669b524` | Schema v2 (`image_path`, `tasks`, `check_in_task_updates`), atomic migration, recompute, 44/44 tests |
-| 6 | 6.2 | Native Android media picker & camera channel | `[x]` Done | *(this commit)* | `com.injo.app/media_picker`, `FileProvider`, `ExifInterface`, 1600px JPEG 85%, +3 unit tests |
-| 6 | 6.3 | Check-in photo, circular punch & image viewer | `[~]` In progress | — | `InteractiveViewer` + Hero transition |
-| 6 | 6.4 | Todos tab & 5-tab navigation shell | `[ ]` Pending | — | `Today · Todos · Review · History · Settings` |
+| 6 | 6.2 | Native Android media picker & camera channel | `[x]` Done | `2de668e` | `com.injo.app/media_picker`, `FileProvider`, `ExifInterface`, 1600px JPEG 85%, +3 unit tests |
+| 6 | 6.3 | Check-in photo, circular punch & image viewer | `[x]` Done | *(this commit)* | `ImageViewerScreen` (`InteractiveViewer`+Hero), circular punch, orphan cleanup, 49/49 tests |
+| 6 | 6.4 | Todos tab & 5-tab navigation shell | `[~]` In progress | — | `Today · Todos · Review · History · Settings` |
 | 6 | 6.5 | `#task` inline picker & timeline status pills | `[ ]` Pending | — | Multi-task updates per check-in |
 | 6 | 6.6 | History story-style calendar & `/day/:date` | `[ ]` Pending | — | Circular grid + Day Detail + Review link |
 | 6 | 6.7 | Markdown v2 metadata & full v1.1 verification | `[ ]` Pending | — | Merge to `main` only after user approval |
@@ -63,6 +63,7 @@ Status key: `[ ]` Pending · `[~]` In progress · `[x]` Done (tested, committed,
 - **2027-01-02 (v1.1 Planning):** Created branch `feat/v1.1-photos-calendar-todos` from `main`. Finalized decisions for check-in photos (native Android gallery+camera `MethodChannel`, zero new libs), History story-style circular calendar (`/day/:date` Day Detail + mood rings + photo/number/empty states), and persistent `Todos` tab (`Today · Todos · Review · History · Settings`, status updates exclusively via `#task` in check-ins). Updated `SPEC.md` (v3.0), `AGENTS.md`, `docs/implementationPlan.md` (Phase 6, Slices 6.1–6.7), and `docs/Progress.md`.
 - **2027-01-02 (Slice 6.1):** Bumped Drift schema `1 → 2` (`image_path` on `check_ins`, `tasks`, `check_in_task_updates` with `ON DELETE CASCADE` & `PRAGMA foreign_keys = ON`, atomic non-destructive `onUpgrade`). Added `TaskStatus`/`TaskItem`/`CheckInTaskUpdateItem`, `TaskDao`, `TaskRepository`, calendar month summaries & earliest-date queries, and canonical task-status recomputation on create/edit/delete. Verified `flutter analyze` (No issues) and `flutter test` (**44/44 passed**, including raw v1→v2 SQLite migration test).
 - **2027-01-02 (Slice 6.2):** Added native Android `com.injo.app/media_picker` (`ACTION_OPEN_DOCUMENT` gallery + `ACTION_IMAGE_CAPTURE` with `FileProvider` and zero `CAMERA` permission), background-thread `inJustDecodeBounds` downsample (`<= 1600 px`), `ExifInterface` rotation, JPEG `85%` storage in `filesDir/checkin_images/<uuid>.jpg`, and `ImageAttachmentService` (+ safe orphan deletion). Verified `flutter analyze` (No issues) and `image_attachment_service_test.dart` (3/3 passed).
+- **2027-01-02 (Slice 6.3):** Added `ImageViewerScreen` (`InteractiveViewer` `1×–4×`, Hero transition, matte dark scrim, `/image-viewer` route), right-side `48×48 dp` circular photo punch on `TimelineEntryTile` (independent tap handler + optional footer slot), and photo attachment/preview/remove/orphan-cleanup UI in `CheckInScreen` & `TodayScreen`. Verified `flutter analyze` (No issues) and `flutter test` (**49/49 passed**).
 
 ---
 
