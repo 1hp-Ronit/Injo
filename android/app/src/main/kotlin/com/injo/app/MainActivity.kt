@@ -16,6 +16,9 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
 import java.util.UUID
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -23,9 +26,12 @@ class MainActivity : FlutterActivity() {
     companion object {
         private const val FILE_PICKER_CHANNEL = "com.injo.app/file_picker"
         private const val MEDIA_PICKER_CHANNEL = "com.injo.app/media_picker"
+        private const val BACKUP_CHANNEL = "com.injo.app/backup"
         private const val REQ_PICK_MARKDOWN = 4102
         private const val REQ_PICK_IMAGE = 4103
         private const val REQ_CAPTURE_IMAGE = 4104
+        private const val REQ_EXPORT_BACKUP = 4105
+        private const val REQ_IMPORT_BACKUP = 4106
         private const val MAX_IMAGE_DIMENSION = 1600
         private const val JPEG_QUALITY = 85
     }
@@ -33,6 +39,9 @@ class MainActivity : FlutterActivity() {
     private var pendingMarkdownResult: MethodChannel.Result? = null
     private var pendingMediaResult: MethodChannel.Result? = null
     private var pendingCameraFile: File? = null
+    private var pendingBackupResult: MethodChannel.Result? = null
+    private var pendingBackupJson: String? = null
+    private var pendingBackupImages: List<String> = emptyList()
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -74,6 +83,65 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+
+        MethodChannel(messenger, BACKUP_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "exportBackupZip" -> {
+                        val fileName = call.argument<String>("fileName") ?: "injo-backup.zip"
+                        val json = call.argument<String>("json") ?: ""
+                        @Suppress("UNCHECKED_CAST")
+                        val images = call.argument<List<String>>("imagePaths") ?: emptyList()
+                        launchBackupExport(fileName, json, images, result)
+                    }
+                    "importBackupZip" -> launchBackupImport(result)
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    private fun launchBackupExport(
+        fileName: String,
+        json: String,
+        imagePaths: List<String>,
+        result: MethodChannel.Result,
+    ) {
+        if (pendingBackupResult != null) {
+            result.error("BUSY", "A backup dialog is already open.", null)
+            return
+        }
+        pendingBackupResult = result
+        pendingBackupJson = json
+        pendingBackupImages = imagePaths
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "application/zip"
+            putExtra(Intent.EXTRA_TITLE, fileName)
+        }
+        @Suppress("DEPRECATION")
+        startActivityForResult(intent, REQ_EXPORT_BACKUP)
+    }
+
+    private fun launchBackupImport(result: MethodChannel.Result) {
+        if (pendingBackupResult != null) {
+            result.error("BUSY", "A backup dialog is already open.", null)
+            return
+        }
+        pendingBackupResult = result
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+            putExtra(
+                Intent.EXTRA_MIME_TYPES,
+                arrayOf(
+                    "application/zip",
+                    "application/x-zip-compressed",
+                    "application/octet-stream",
+                ),
+            )
+        }
+        @Suppress("DEPRECATION")
+        startActivityForResult(intent, REQ_IMPORT_BACKUP)
     }
 
     private fun launchGalleryPicker(result: MethodChannel.Result) {
@@ -131,7 +199,140 @@ class MainActivity : FlutterActivity() {
             REQ_PICK_MARKDOWN -> handleMarkdownResult(resultCode, data)
             REQ_PICK_IMAGE -> handleGalleryImageResult(resultCode, data)
             REQ_CAPTURE_IMAGE -> handleCameraImageResult(resultCode)
+            REQ_EXPORT_BACKUP -> handleBackupExportResult(resultCode, data)
+            REQ_IMPORT_BACKUP -> handleBackupImportResult(resultCode, data)
         }
+    }
+
+    private fun handleBackupExportResult(resultCode: Int, data: Intent?) {
+        val callback = pendingBackupResult ?: return
+        val json = pendingBackupJson ?: ""
+        val images = pendingBackupImages
+        pendingBackupResult = null
+        pendingBackupJson = null
+        pendingBackupImages = emptyList()
+
+        val uri: Uri? = if (resultCode == Activity.RESULT_OK) data?.data else null
+        if (uri == null) {
+            callback.success(false)
+            return
+        }
+
+        val outputStream = try {
+            contentResolver.openOutputStream(uri)
+        } catch (e: Exception) {
+            callback.error("BACKUP_ERROR", e.localizedMessage ?: "Could not open destination.", null)
+            return
+        }
+        if (outputStream == null) {
+            callback.error("BACKUP_ERROR", "Could not open backup destination.", null)
+            return
+        }
+
+        Thread {
+            try {
+                ZipOutputStream(outputStream.buffered()).use { zip ->
+                    zip.putNextEntry(ZipEntry("injo-backup.json"))
+                    zip.write(json.toByteArray(Charsets.UTF_8))
+                    zip.closeEntry()
+
+                    val addedNames = mutableSetOf<String>()
+                    for (rawPath in images) {
+                        val file = File(rawPath)
+                        if (!file.exists() || !file.isFile) continue
+                        val name = file.name
+                        if (!addedNames.add(name)) continue
+                        zip.putNextEntry(ZipEntry("images/$name"))
+                        file.inputStream().use { input -> input.copyTo(zip) }
+                        zip.closeEntry()
+                    }
+                }
+                runOnUiThread { callback.success(true) }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    callback.error(
+                        "BACKUP_ERROR",
+                        e.localizedMessage ?: "Could not create backup archive.",
+                        null,
+                    )
+                }
+            }
+        }.start()
+    }
+
+    private fun handleBackupImportResult(resultCode: Int, data: Intent?) {
+        val callback = pendingBackupResult ?: return
+        pendingBackupResult = null
+
+        val uri: Uri? = if (resultCode == Activity.RESULT_OK) data?.data else null
+        if (uri == null) {
+            callback.success(null)
+            return
+        }
+
+        val inputStream = try {
+            contentResolver.openInputStream(uri)
+        } catch (e: Exception) {
+            callback.error("RESTORE_ERROR", e.localizedMessage ?: "Could not open backup.", null)
+            return
+        }
+        if (inputStream == null) {
+            callback.error("RESTORE_ERROR", "Could not open backup archive.", null)
+            return
+        }
+
+        Thread {
+            try {
+                var backupJson: String? = null
+                val restoredImages = mutableMapOf<String, String>()
+                val imagesDir = File(filesDir, "checkin_images").apply { mkdirs() }
+                val canonicalImagesRoot = imagesDir.canonicalPath + File.separator
+
+                ZipInputStream(inputStream.buffered()).use { zip ->
+                    var entry = zip.nextEntry
+                    while (entry != null) {
+                        val entryName = entry.name
+                        if (!entry.isDirectory) {
+                            if (entryName == "injo-backup.json") {
+                                backupJson = zip.bufferedReader(Charsets.UTF_8).readText()
+                            } else if (entryName.startsWith("images/")) {
+                                val safeName = File(entryName).name
+                                if (safeName.isNotEmpty() && safeName != "." && safeName != "..") {
+                                    val target = File(imagesDir, safeName)
+                                    if (target.canonicalPath.startsWith(canonicalImagesRoot)) {
+                                        FileOutputStream(target).use { out -> zip.copyTo(out) }
+                                        restoredImages[safeName] = target.absolutePath
+                                    }
+                                }
+                            }
+                        }
+                        zip.closeEntry()
+                        entry = zip.nextEntry
+                    }
+                }
+
+                if (backupJson == null) {
+                    runOnUiThread {
+                        callback.error("RESTORE_ERROR", "No injo-backup.json found in archive.", null)
+                    }
+                    return@Thread
+                }
+
+                val payload = mapOf(
+                    "json" to backupJson,
+                    "restoredImages" to restoredImages,
+                )
+                runOnUiThread { callback.success(payload) }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    callback.error(
+                        "RESTORE_ERROR",
+                        e.localizedMessage ?: "Could not read backup archive.",
+                        null,
+                    )
+                }
+            }
+        }.start()
     }
 
     private fun handleMarkdownResult(resultCode: Int, data: Intent?) {

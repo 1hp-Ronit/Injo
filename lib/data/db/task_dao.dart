@@ -92,6 +92,15 @@ class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
     return (delete(tasks)..where((t) => t.id.equals(id))).go();
   }
 
+  Future<List<CheckInTaskUpdate>> getAllUpdates() {
+    return (select(checkInTaskUpdates)
+          ..orderBy([
+            (t) => OrderingTerm.asc(t.createdAt),
+            (t) => OrderingTerm.asc(t.id),
+          ]))
+        .get();
+  }
+
   Future<List<CheckInTaskUpdate>> getUpdatesForCheckIn(String checkInId) {
     return (select(checkInTaskUpdates)
           ..where((t) => t.checkInId.equals(checkInId))

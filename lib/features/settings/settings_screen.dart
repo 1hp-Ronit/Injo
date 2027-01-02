@@ -10,6 +10,7 @@ import '../../core/widgets/injo_switch.dart';
 import '../../data/models/app_settings.dart';
 import '../../data/repositories/check_in_repository.dart';
 import '../../data/repositories/settings_repository.dart';
+import '../../data/services/backup_service.dart';
 import '../../data/services/markdown_export_service.dart';
 import '../../data/services/markdown_import_service.dart';
 import '../../data/services/notification_service.dart';
@@ -114,6 +115,50 @@ class SettingsScreen extends ConsumerWidget {
           const SnackBar(
             content: Text('Could not read the selected file.'),
           ),
+        );
+      }
+    }
+  }
+
+  Future<void> _exportBackupZip(BuildContext context, WidgetRef ref) async {
+    final db = ref.read(appDatabaseProvider);
+    try {
+      final saved = await ref.read(backupServiceProvider).exportZip(db);
+      if (saved && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Backup archive saved.')),
+        );
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not save backup archive.')),
+        );
+      }
+    }
+  }
+
+  Future<void> _importBackupZip(BuildContext context, WidgetRef ref) async {
+    final db = ref.read(appDatabaseProvider);
+    try {
+      final result = await ref.read(backupServiceProvider).importZip(db);
+      if (result == null || !context.mounted) return;
+      final parts = <String>[
+        '${result.checkInsAdded} check-in${result.checkInsAdded == 1 ? '' : 's'}',
+        '${result.tasksAdded} task${result.tasksAdded == 1 ? '' : 's'}',
+        if (result.imagesRestored > 0)
+          '${result.imagesRestored} photo${result.imagesRestored == 1 ? '' : 's'}',
+      ];
+      final summary = result.checkInsAdded == 0 && result.tasksAdded == 0
+          ? 'Everything from that backup is already present.'
+          : 'Restored ${parts.join(', ')}.';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(summary)),
+      );
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not restore backup archive.')),
         );
       }
     }
@@ -310,6 +355,50 @@ class SettingsScreen extends ConsumerWidget {
                 const SizedBox(height: 4),
                 Text(
                   'Restore check-ins from a Markdown file exported by Injo.',
+                  style: AppTypography.helper(palette.textSecondary),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        InkWell(
+          onTap: () => _exportBackupZip(context, ref),
+          borderRadius: BorderRadius.circular(10),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Backup (.zip)',
+                  style: AppTypography.rowTitle(palette.textPrimary),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Save all check-ins, tasks, and photos in one local archive.',
+                  style: AppTypography.helper(palette.textSecondary),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        InkWell(
+          onTap: () => _importBackupZip(context, ref),
+          borderRadius: BorderRadius.circular(10),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Restore (.zip)',
+                  style: AppTypography.rowTitle(palette.textPrimary),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Merge check-ins, tasks, and photos from a backup archive.',
                   style: AppTypography.helper(palette.textSecondary),
                 ),
               ],
