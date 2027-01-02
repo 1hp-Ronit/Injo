@@ -266,15 +266,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('No check-ins yet to export.'), findsOneWidget);
 
+    // Wait for SnackBar to dismiss so the bottom About row is unobstructed.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
     await tester.scrollUntilVisible(
-      find.text('Ronit Kumar'),
+      find.text('About'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.ensureVisible(find.text('About'));
     await tester.pumpAndSettle();
     expect(find.text('About'), findsOneWidget);
+    expect(find.text('Ronit Kumar'), findsNothing);
+
+    await tester.tap(find.text('About'));
+    await tester.pumpAndSettle();
     expect(find.text('Ronit Kumar'), findsOneWidget);
     expect(find.text('github.com/1hp-Ronit'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Ronit Kumar profile photo'),
+      findsOneWidget,
+    );
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 10));

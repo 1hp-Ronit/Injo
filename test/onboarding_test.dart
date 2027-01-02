@@ -9,7 +9,7 @@ import 'package:injo/data/repositories/settings_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('onboarding advances through 3 pages and persists completion', (
+  testWidgets('onboarding advances through 4 pages and persists completion', (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
@@ -34,6 +34,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('One check-in, a few words.'), findsOneWidget);
     expect(find.text('11:30'), findsOneWidget);
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tasks move with your day.'), findsOneWidget);
+    expect(find.text('#task'), findsOneWidget);
 
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();

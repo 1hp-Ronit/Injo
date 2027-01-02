@@ -164,11 +164,32 @@ class MainActivity : FlutterActivity() {
             return
         }
 
+        // Open the input stream synchronously while the temporary URI grant is active.
+        val inputStream: InputStream? = try {
+            contentResolver.openInputStream(uri)
+        } catch (e: Exception) {
+            callback.error(
+                "IMAGE_ERROR",
+                e.localizedMessage ?: "Could not open selected image.",
+                null,
+            )
+            return
+        }
+        if (inputStream == null) {
+            callback.error("IMAGE_ERROR", "Could not open selected image.", null)
+            return
+        }
+
         Thread {
+            val cacheDirForImports = File(cacheDir, "media_imports").apply { mkdirs() }
+            val tempFile = File(cacheDirForImports, "${UUID.randomUUID()}.tmp")
             try {
-                val savedPath = saveCompressedImage(
-                    openStream = { contentResolver.openInputStream(uri) },
-                )
+                inputStream.use { input ->
+                    FileOutputStream(tempFile).use { output ->
+                        input.copyTo(output)
+                    }
+                }
+                val savedPath = saveCompressedImageFromFile(tempFile)
                 runOnUiThread { callback.success(savedPath) }
             } catch (e: Exception) {
                 runOnUiThread {
@@ -178,6 +199,8 @@ class MainActivity : FlutterActivity() {
                         null,
                     )
                 }
+            } finally {
+                tempFile.delete()
             }
         }.start()
     }
@@ -196,9 +219,7 @@ class MainActivity : FlutterActivity() {
 
         Thread {
             try {
-                val savedPath = saveCompressedImage(
-                    openStream = { tempFile.inputStream() },
-                )
+                val savedPath = saveCompressedImageFromFile(tempFile)
                 runOnUiThread { callback.success(savedPath) }
             } catch (e: Exception) {
                 runOnUiThread {
@@ -214,10 +235,14 @@ class MainActivity : FlutterActivity() {
         }.start()
     }
 
-    private fun saveCompressedImage(openStream: () -> InputStream?): String {
+    private fun saveCompressedImageFromFile(sourceFile: File): String {
+        val path = sourceFile.absolutePath
+        // Note: decodeFile returns null when inJustDecodeBounds is true; inspect outWidth/outHeight instead.
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        openStream()?.use { BitmapFactory.decodeStream(it, null, bounds) }
-            ?: throw IllegalStateException("Could not open image stream.")
+        BitmapFactory.decodeFile(path, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+            throw IllegalStateException("Selected file is not a valid image.")
+        }
 
         val sampleSize = computeInSampleSize(
             srcWidth = bounds.outWidth,
@@ -226,17 +251,15 @@ class MainActivity : FlutterActivity() {
         )
 
         val decodeOptions = BitmapFactory.Options().apply { inSampleSize = sampleSize }
-        val decoded = openStream()?.use { BitmapFactory.decodeStream(it, null, decodeOptions) }
+        val decoded = BitmapFactory.decodeFile(path, decodeOptions)
             ?: throw IllegalStateException("Could not decode image.")
 
         var rotated: Bitmap = decoded
         try {
-            val orientation = openStream()?.use { stream ->
-                ExifInterface(stream).getAttributeInt(
-                    ExifInterface.TAG_ORIENTATION,
-                    ExifInterface.ORIENTATION_NORMAL,
-                )
-            } ?: ExifInterface.ORIENTATION_NORMAL
+            val orientation = ExifInterface(path).getAttributeInt(
+                ExifInterface.TAG_ORIENTATION,
+                ExifInterface.ORIENTATION_NORMAL,
+            )
             val matrix = exifMatrix(orientation)
             if (matrix != null) {
                 rotated = Bitmap.createBitmap(

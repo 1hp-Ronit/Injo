@@ -32,12 +32,15 @@ void main() {
       await tester.tap(find.text('Todos'));
       await tester.pumpAndSettle();
 
-      expect(
-        find.text(
-          'No tasks yet. Add what you want to work on, then update it in a check-in with #task.',
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('No tasks yet.'), findsOneWidget);
+
+      // Info icon opens How tasks work popup.
+      await tester.tap(find.byTooltip('How tasks work'));
+      await tester.pumpAndSettle();
+      expect(find.text('How tasks work'), findsOneWidget);
+      await tester.tap(find.text('Got it'));
+      await tester.pumpAndSettle();
+      expect(find.text('How tasks work'), findsNothing);
 
       // Add a task via floating pill.
       await tester.tap(find.text('Add task'));
@@ -55,10 +58,6 @@ void main() {
       // Rename task.
       await tester.tap(find.text('Write release notes'));
       await tester.pumpAndSettle();
-      expect(
-        find.text('To mark In progress or Completed, check in with #task.'),
-        findsOneWidget,
-      );
       await tester.enterText(find.byType(TextField), 'Draft v1.1 notes');
       await tester.pumpAndSettle();
       await tester.tap(find.text('Save'));
@@ -76,12 +75,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Draft v1.1 notes'), findsNothing);
-      expect(
-        find.text(
-          'No tasks yet. Add what you want to work on, then update it in a check-in with #task.',
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('No tasks yet.'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(milliseconds: 10));

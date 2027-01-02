@@ -157,9 +157,9 @@ class _TaskEditorSheetState extends ConsumerState<_TaskEditorSheet> {
             onSubmitted: (_) => _save(),
             style: AppTypography.entryText(palette.textPrimary),
             decoration: InputDecoration(
-              hintText: 'What do you want to work on?',
+              hintText: 'Task title',
               hintStyle: AppTypography.entryText(
-                palette.textSecondary.withValues(alpha: 0.7),
+                palette.textSecondary.withValues(alpha: 0.6),
               ),
               isDense: true,
               contentPadding: const EdgeInsets.symmetric(vertical: 12),
@@ -174,14 +174,7 @@ class _TaskEditorSheetState extends ConsumerState<_TaskEditorSheet> {
               ),
             ),
           ),
-          const SizedBox(height: 12),
-          Text(
-            _isEditing
-                ? 'To mark In progress or Completed, check in with #task.'
-                : 'Update its progress later from a check-in using #task.',
-            style: AppTypography.helper(palette.textSecondary),
-          ),
-          const SizedBox(height: 22),
+          const SizedBox(height: 26),
           Center(
             child: PillButton(
               label: _isEditing ? 'Save' : 'Add',

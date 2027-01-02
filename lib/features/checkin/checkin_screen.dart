@@ -496,12 +496,7 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 14),
-                          Text(
-                            'e.g. A bit slow, coffee first.\nThen: answer emails.',
-                            style: AppTypography.helper(palette.textSecondary),
-                          ),
-                          const SizedBox(height: 18),
+                          const SizedBox(height: 20),
                           Wrap(
                             spacing: 10,
                             runSpacing: 10,

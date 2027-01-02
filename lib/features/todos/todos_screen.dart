@@ -21,6 +21,58 @@ class TodosScreen extends ConsumerStatefulWidget {
 class _TodosScreenState extends ConsumerState<TodosScreen> {
   bool _earlierExpanded = false;
 
+  void _showHowTasksWork(BuildContext context) {
+    final palette = context.injoPalette;
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: palette.background,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: palette.divider, width: 1),
+        ),
+        title: Text(
+          'How tasks work',
+          style: AppTypography.displayPrompt(
+            palette.textPrimary,
+            fontSize: 26,
+          ),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _HowItWorksPoint(
+              label: '1.',
+              text: 'Add what you want to work on with + Add task.',
+              palette: palette,
+            ),
+            const SizedBox(height: 12),
+            _HowItWorksPoint(
+              label: '2.',
+              text:
+                  'In a check-in, type #task (or tap the #task chip) to mark tasks In progress or Done.',
+              palette: palette,
+            ),
+            const SizedBox(height: 12),
+            _HowItWorksPoint(
+              label: '3.',
+              text: 'Tap any task here to rename or delete it.',
+              palette: palette,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            style: TextButton.styleFrom(foregroundColor: palette.textPrimary),
+            child: const Text('Got it'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final palette = context.injoPalette;
@@ -74,18 +126,22 @@ class _TodosScreenState extends ConsumerState<TodosScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  padding: const EdgeInsets.fromLTRB(24, 18, 12, 10),
+                  child: Row(
                     children: [
                       Text(
                         'Todos',
                         style: AppTypography.screenTitle(palette.textPrimary),
                       ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'Update progress from a check-in using #task',
-                        style: AppTypography.helper(palette.textSecondary),
+                      const Spacer(),
+                      IconButton(
+                        onPressed: () => _showHowTasksWork(context),
+                        tooltip: 'How tasks work',
+                        icon: Icon(
+                          Icons.info_outline_rounded,
+                          size: 21,
+                          color: palette.textSecondary,
+                        ),
                       ),
                     ],
                   ),
@@ -97,7 +153,7 @@ class _TodosScreenState extends ConsumerState<TodosScreen> {
                           padding: const EdgeInsets.fromLTRB(24, 0, 24, 72),
                           child: Center(
                             child: Text(
-                              'No tasks yet. Add what you want to work on, then update it in a check-in with #task.',
+                              'No tasks yet.',
                               style: AppTypography.onboardingBody(
                                 palette.textSecondary,
                               ),
@@ -229,6 +285,43 @@ class _TodosScreenState extends ConsumerState<TodosScreen> {
               horizontalPadding: 28,
               verticalPadding: 15,
               onPressed: () => showTaskEditorSheet(context),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _HowItWorksPoint extends StatelessWidget {
+  const _HowItWorksPoint({
+    required this.label,
+    required this.text,
+    required this.palette,
+  });
+
+  final String label;
+  final String text;
+  final InjoPalette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AppTypography.timestamp(palette.textPrimary).copyWith(
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            text,
+            style: AppTypography.helper(palette.textSecondary).copyWith(
+              fontSize: 14,
+              height: 1.4,
             ),
           ),
         ),
