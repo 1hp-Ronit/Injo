@@ -11,70 +11,76 @@ import 'package:injo/data/repositories/settings_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('History groups past days, opens Day Review, and edits entry', (
-    tester,
-  ) async {
-    SharedPreferences.setMockInitialValues({'onboardingComplete': true});
-    final prefs = await SharedPreferences.getInstance();
-    final db = AppDatabase(NativeDatabase.memory());
-    final repo = CheckInRepository(db.checkInDao);
+  testWidgets(
+    'History calendar opens Day Detail, Day Review, and Edit mode',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({'onboardingComplete': true});
+      final prefs = await SharedPreferences.getInstance();
+      final db = AppDatabase(NativeDatabase.memory());
+      final repo = CheckInRepository(db.checkInDao, taskDao: db.taskDao);
 
-    final yesterday = DateTime.now().subtract(const Duration(days: 1));
-    final twoDaysAgo = DateTime.now().subtract(const Duration(days: 2));
+      final today = DateTime.now();
+      final targetDate = today.day > 1
+          ? DateTime(today.year, today.month, today.day - 1)
+          : DateTime(today.year, today.month, today.day);
 
-    await repo.create(
-      content: 'Two days ago note',
-      mood: Mood.okay,
-      createdAt: DateTime(twoDaysAgo.year, twoDaysAgo.month, twoDaysAgo.day, 14, 0),
-    );
-    await repo.create(
-      content: 'Yesterday start',
-      mood: Mood.good,
-      createdAt: DateTime(yesterday.year, yesterday.month, yesterday.day, 9, 0),
-    );
-    await repo.create(
-      content: 'Yesterday finish',
-      mood: Mood.great,
-      createdAt: DateTime(yesterday.year, yesterday.month, yesterday.day, 17, 30),
-    );
+      await repo.create(
+        content: 'Target day start',
+        mood: Mood.good,
+        createdAt:
+            DateTime(targetDate.year, targetDate.month, targetDate.day, 9, 0),
+      );
+      await repo.create(
+        content: 'Target day finish',
+        mood: Mood.great,
+        createdAt:
+            DateTime(targetDate.year, targetDate.month, targetDate.day, 17, 30),
+      );
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          sharedPreferencesProvider.overrideWithValue(prefs),
-          appDatabaseProvider.overrideWithValue(db),
-        ],
-        child: const InjoApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            appDatabaseProvider.overrideWithValue(db),
+          ],
+          child: const InjoApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.text('History'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('History'));
+      await tester.pumpAndSettle();
 
-    final yesterdayLabel = InjoTimeFormat.fullDate(yesterday);
-    expect(find.text(yesterdayLabel), findsOneWidget);
-    expect(find.text('Yesterday finish'), findsOneWidget);
-    expect(find.text('Two days ago note'), findsOneWidget);
+      final targetFullLabel = InjoTimeFormat.fullDate(targetDate);
+      final dayCircle = find.bySemanticsLabel('$targetFullLabel, 2 check-ins');
+      expect(dayCircle, findsOneWidget);
 
-    // Tap date header -> opens pushed Day Review route
-    await tester.tap(find.text(yesterdayLabel));
-    await tester.pumpAndSettle();
-    expect(find.text('Day review'), findsOneWidget);
-    expect(find.text('2 check-ins'), findsOneWidget);
+      // Tap day circle -> opens /day/:date Day Detail route
+      await tester.tap(dayCircle);
+      await tester.pumpAndSettle();
+      expect(find.text(targetFullLabel), findsOneWidget);
+      expect(find.text('Target day finish'), findsOneWidget);
+      expect(find.text('Target day start'), findsOneWidget);
 
-    // Back to History
-    await tester.tap(find.bySemanticsLabel('Back'));
-    await tester.pumpAndSettle();
-    expect(find.text(yesterdayLabel), findsOneWidget);
+      // Tap Review button -> opens /review/:date
+      await tester.tap(find.text('Review'));
+      await tester.pumpAndSettle();
+      expect(find.text('Day review'), findsOneWidget);
+      expect(find.text('2 check-ins'), findsOneWidget);
 
-    // Tap entry -> opens Edit mode
-    await tester.tap(find.text('Yesterday start'));
-    await tester.pumpAndSettle();
-    expect(find.text('Edit check-in'), findsOneWidget);
+      // Back to Day Detail
+      await tester.tap(find.bySemanticsLabel('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('Target day start'), findsOneWidget);
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(const Duration(milliseconds: 10));
-    await db.close();
-  });
+      // Tap entry -> opens Edit mode
+      await tester.tap(find.text('Target day start'));
+      await tester.pumpAndSettle();
+      expect(find.text('Edit check-in'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(milliseconds: 10));
+      await db.close();
+    },
+  );
 }

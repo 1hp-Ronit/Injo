@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../../features/checkin/checkin_screen.dart';
 import '../../features/checkin/widgets/image_viewer_screen.dart';
+import '../../features/history/day_detail_screen.dart';
 import '../../features/history/history_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
 import '../../features/review/review_screen.dart';
@@ -33,6 +34,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/check-in/:id',
         builder: (context, state) => CheckInScreen(
           entryId: state.pathParameters['id'],
+        ),
+      ),
+      GoRoute(
+        path: '/day/:date',
+        builder: (context, state) => DayDetailScreen(
+          dateKey: state.pathParameters['date']!,
         ),
       ),
       GoRoute(
