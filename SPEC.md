@@ -1,6 +1,6 @@
 # Injo — Flutter App Specification
 
-> **Status:** Final v2.0 (all design decisions confirmed; ready for implementation)  
+> **Status:** Final v3.0 (v1.0 released; v1.1 branch `feat/v1.1-photos-calendar-todos` planned)  
 > **Target Platform:** Android only (`com.injo.app`), mobile-first portrait (clean Dart architecture so iOS can be added later)  
 > **Reference Viewport:** `1080×2412` px (approx. `412×915` dp logical resolution)  
 > **Design References:** [`Design/`](Design/) (10 screenshots)
@@ -11,7 +11,7 @@
 
 **Injo** is a minimal, free, offline-first **check-in journaling** app — **no accounts, no cloud sync, no paywall, and no trial gating**. Between tasks, users pause briefly, tap **Check in**, write a line or two about how the last thing went and what comes next, and optionally pick a mood on a 5-point scale.
 
-Check-ins form a reverse-chronological thread on **Today** connected by a **mood-driven linear gradient**, giving an at-a-glance sense of how mood shifted throughout the day. **Review** plots those transitions horizontally over time with a blended mood bar, **History** archives past days with tap-to-review headers, and **Settings** provides 10 curated Light/Dark themes, a full custom Accent + Background scheme picker, gentle local reminders, and Markdown export.
+Check-ins form a reverse-chronological thread on **Today** connected by a **mood-driven linear gradient**, giving an at-a-glance sense of how mood shifted throughout the day. In **v1.1**, check-ins can also attach a **local photo** (displayed as a circular punch on the right that expands full-screen), **Todos** holds a persistent task list whose status (`In progress` / `Completed`) changes **only** through a check-in via `#task`, **Review** plots mood transitions horizontally over time with a blended mood bar, **History** offers a swipeable **story-archive-style circular calendar** (with day photos or mood-ringed day numbers leading to `/day/:date`), and **Settings** provides 10 curated Light/Dark themes, a custom Accent + Background scheme picker, gentle local reminders, Markdown export & import, and an offline-first developer **About** section.
 
 ### Core Principles
 - **Low-friction capture:** One tap to write; keyboard opens immediately.
@@ -43,7 +43,7 @@ flowchart TD
     Launch["App Launch"] -->|"onboardingComplete == false"| Onb1["Onboarding 1: Pause between tasks"]
     Onb1 -->|"Next"| Onb2["Onboarding 2: One check-in, a few words"]
     Onb2 -->|"Next"| Onb3["Onboarding 3: A few gentle reminders?"]
-    Onb1 -->|"Skip"| Main["Main Shell (4-Tab Bottom Nav)"]
+    Onb1 -->|"Skip"| Main["Main Shell (5-Tab Bottom Nav)"]
     Onb2 -->|"Skip"| Main
     Onb3 -->|"Turn on reminders"| Perm["Android Notification Permission"]
     Perm --> Main
@@ -52,30 +52,36 @@ flowchart TD
 
     subgraph Main["Main Shell (Persistent Bottom Navigation)"]
         Today["Today Tab"]
+        Todos["Todos Tab"]
         Review["Review Tab (Today)"]
-        History["History Tab"]
+        History["History Tab (Calendar)"]
         Settings["Settings Tab"]
     end
 
-    Today -->|"+ Check in FAB"| Create["Check-in Composer (Create)"]
+    Today -->|"+ Check in FAB"| Create["Check-in Composer (Create + #task + Photo)"]
     Today -->|"Tap entry"| Edit["Check-in Composer (Edit / Delete)"]
-    History -->|"Tap entry"| Edit
-    History -->|"Tap date header"| DayReview["Day Review Route (/review/:date)"]
+    Today -->|"Tap circular punch"| Viewer["Full-Screen Image Viewer"]
+    Todos -->|"+ Add task / Tap task"| TaskSheet["Add / Edit / Delete Task Sheet"]
+    History -->|"Tap day circle"| DayDetail["Day Detail Route (/day/:date)"]
+    DayDetail -->|"Tap entry"| Edit
+    DayDetail -->|"Tap circular punch"| Viewer
+    DayDetail -->|"Day review button"| DayReview["Day Review Route (/review/:date)"]
     Settings -->|"Custom swatch"| CustomTheme["Custom Color Scheme Sheet"]
     Settings -->|"09:00 / 18:00"| TimePicker["Time Picker Dialog"]
-    Settings -->|"Export journal"| Export["Android Share / Save Sheet (.md)"]
+    Settings -->|"Export / Import journal"| Export["Android Share / SAF Picker (.md)"]
 ```
 
 ### Persistent Bottom Navigation Bar
 - **Height:** `64–72 dp` + bottom safe-area inset.
 - **Surface:** Matches `palette.background`, separated from content by a `1 px` top hairline divider (`palette.divider`). No Material 3 pill indicator behind active icons.
-- **Items (4):**
+- **Items (5):**
   1. **Today** — Sun / rays outline icon
-  2. **Review** — Sunrise / half-sun above horizon outline icon
-  3. **History** — Calendar outline icon
-  4. **Settings** — Horizontal sliders / tune outline icon
-- **States:** Active icon & label in `palette.textPrimary`; inactive in `palette.textSecondary`.
-- **State preservation:** Uses `StatefulShellRoute.indexedStack` so scroll position persists across tab switches.
+  2. **Todos** — Minimal rounded square/list checklist outline icon (`InjoNavIconType.todos`)
+  3. **Review** — Sunrise / half-sun above horizon outline icon
+  4. **History** — Calendar outline icon
+  5. **Settings** — Horizontal sliders / tune outline icon
+- **States:** Active icon & label in `palette.textPrimary`; inactive in `palette.textSecondary`. Keep labels compact (`11–12 sp`, `maxLines: 1`) so all 5 tabs breathe comfortably on `360 dp`+ viewports.
+- **State preservation:** Uses `StatefulShellRoute.indexedStack` so scroll position and selected calendar month persist across tab switches.
 
 ---
 
@@ -224,17 +230,20 @@ Shown once on first launch (`onboardingComplete == false`). `PageView` with anch
 
 ### 4.2 Today Screen
 - **No top-right badge** (trial/paywall removed completely).
+- **Cute cat mascot (`assets/images/injo_mascot_{dark,light}.png`):** Shown at `88×88 dp` above the empty-state prompt, and peeking at `34×34 dp` on the right side of the `Today` header row when populated (light/dark transparent variants adapt cleanly to every theme).
 - **Floating primary CTA:** Centered stadium pill (`palette.surfaceElevated`) above the bottom nav bar (`~24 dp` bottom gap), `+ Check in`.
-- **Empty state (0 check-ins today):** Vertically centered muted copy:  
+- **Empty state (0 check-ins today):** Vertically centered mascot + muted copy:  
   `No check-ins yet today. Pause, and note how you start.`
 - **Populated state (≥ 1 check-in today):**
-  - Header `Today` (`textSecondary`) above a `1 px` `divider` hairline.
+  - Header `Today` (`textSecondary`) + peeking mascot above a `1 px` `divider` hairline.
   - Vertically centered when few items fit without scrolling; top-aligned scrollable `ListView` when content exceeds available height.
   - Reverse-chronological rows (`TimelineEntryTile`):
     - Left rail (`~18 dp`): **hollow ring** for chronologically **first check-in of the day** (bottom row), **filled dots** for all subsequent entries. Node color = mood color if tagged, else `palette.accent`.
     - Vertical **linear gradient connector** (`1.5 px`) blending smoothly between adjacent node colors and terminating cleanly at the hollow ring's outer edge.
     - Timestamp (`textSecondary`, tabular, OS 12h/24h format) above note text (`textPrimary`).
-    - **Tap any row** → opens Check-in Composer in **Edit mode**.
+    - **Task update pills** (if linked via `#task`): compact subtle pills right beneath the note text showing `title · In progress` (warm/accent dot) or `title · Completed` (check icon, mood/muted green tint).
+    - **Right-side circular photo punch** (if `imagePath != null`): `48×48 dp` circular cropped thumbnail (`cacheWidth: 160`, thin `1 px` border using `palette.divider` or subtle mood tint) aligned on the right edge of the check-in row. **Tapping the circular punch** opens the full-screen **Image Viewer** (`InteractiveViewer` pinch-to-zoom, dark scrim, Hero transition, close `×`) — does NOT trigger edit mode.
+    - **Tap anywhere else on the row** → opens Check-in Composer in **Edit mode**.
 
 ---
 
@@ -257,27 +266,62 @@ Full-screen route with `resizeToAvoidBottomInset: true` and auto-focused text fi
   e.g. A bit slow, coffee first.
   Then: answer emails.
   ```
+- **Action row (Image + `#task`):** Quiet horizontal row directly below the hint (above the mood selector):
+  - **`Add photo` chip** (camera/image outline icon): opens a minimal 2-option sheet (**Take photo** / **Choose from gallery**) powered by native Android intents via `MethodChannel('com.injo.app/media_picker')` — **zero new packages**.
+    - Once attached, displays a **circular punch preview** (`48×48 dp`, tap to preview full-screen, subtle `×` badge to remove/replace).
+    - Images are EXIF-rotated, downsampled to max `1600 px`, compressed JPEG quality `85`, and copied into private app storage (`<filesDir>/checkin_images/<uuid>.jpg`) so gallery deletions never break Injo.
+  - **`#task` chip** (tappable pill): toggles the inline **Task Picker** panel manually. Typing `#task` (case-insensitive word token) inside the text field **also automatically reveals** the inline Task Picker!
+- **Inline `#task` Picker & Linked Task Pills:**
+  - Lists all persistent tasks currently in **`To do`** or **`In progress`** (plus any tasks already linked to this check-in).
+  - Each row shows the task title and two compact toggle pills: **`In progress`** | **`Done`** (tapping the active pill unstages the update).
+  - Staged task updates also render as compact removable pills right above the mood selector so users can clearly see what will change on save (even if they erase the `#task` text token).
+  - **Multiple tasks** may be updated in a single check-in.
 - **Optional mood selector:** Label `How do you feel?` + 5 evenly spaced outlined face icons (`48×48 dp` min touch targets). Single-select toggle (tap selected icon again to clear mood). Selected icon tints with its mood color.
-- **Submit button:** Centered pill button `Done` above the keyboard. Disabled (`surfaceButtonDisabled` / `textDisabled`) while trimmed text is empty; enabled otherwise.
-- **On submit:** Inserts `CheckIn`, reschedules interval reminder (and skips today's start-of-day reminder if still pending), pops back.
+- **Submit button:** Centered pill button `Done` above the keyboard. Enabled when **trimmed text is non-empty OR at least one task update is staged**; disabled (`surfaceButtonDisabled` / `textDisabled`) otherwise. (If saved with empty text + staged task updates, stores empty string or clean display with task pills only — timeline renders task pills cleanly.)
+- **On submit:** Inserts `CheckIn` (with optional `imagePath`) + `check_in_task_updates` rows in one Drift transaction, recomputes affected tasks' canonical status/completion date, reschedules reminders, and pops back.
 
-#### Edit Mode (tapping any check-in on Today or History)
-- Pre-populates `content`, `mood`, and `createdAt`.
+#### Edit Mode (tapping any check-in on Today or Day Detail)
+- Pre-populates `content`, `mood`, `createdAt`, `imagePath`, and existing `check_in_task_updates`.
 - **Top-left timestamp is a tappable pill/chip** opening `showTimePicker` to adjust the time of day (keeping the same `localDate`).
 - **Top-right:** Subtle trash/delete icon (opens compact confirmation dialog: `"Delete this check-in?"` → `Cancel` / `Delete`).
 - **Header prompt:** Subtle serif `"Edit check-in"` (`textPrimary`).
-- **Primary button:** `Save` (disabled if trimmed text is empty).
-- **On save/delete:** Updates Drift DB (Today, Review, History update reactively) and reschedules reminders if the modified/deleted entry belongs to today.
+- **Primary button:** `Save` (enabled when trimmed text is non-empty OR ≥ 1 task update is staged).
+- **Cleanup guarantees:**
+  - Replacing or removing an image deletes the old orphaned `.jpg` file from `checkin_images/`.
+  - Deleting a check-in deletes its `.jpg` file (if any) and cascades its `check_in_task_updates`, then **recomputes each affected task's canonical status** from the latest remaining update row (falling back to `'todo'` with `completedAt = null` if none remain).
+  - Reschedules reminders if the modified/deleted entry belongs to today.
+
+#### Full-Screen Image Viewer (`/image-viewer` modal route)
+- Opened exclusively when tapping a check-in's **circular photo punch** (on Today, Day Detail, or Composer preview).
+- Minimal matte-dark scrim (`#0B0B0A` @ 96% opacity), centered `InteractiveViewer` (pinch-to-zoom `1×–4×`), subtle top-right `×` close button, optional timestamp/caption whisper at bottom, tap background or back gesture to dismiss. Hero animation originates smoothly from the circular punch.
 
 ---
 
-### 4.4 Review Screen (`"Your day"` / `/review/:date`)
+### 4.4 Todos Screen (`"Todos"` Tab)
 
-Dual-purpose: shows **today** on the Review tab, and any **past date** when pushed from a History date header (adds a subtle back chevron next to the title when pushed).
+Persistent task board with **one core constraint**: tasks **cannot** be checked off or marked in-progress directly on this screen. Status transitions (`In progress` / `Completed`) happen **strictly through a Check-in** via `#task`.
+
+- **Header:** Sans-serif title `Todos` + quiet helper subtitle (`"Update progress from a check-in using #task"`).
+- **Floating primary CTA:** Centered stadium pill (`palette.surfaceElevated`) above the bottom nav bar (`~24 dp` bottom gap), `+ Add task`.
+  - Opens a minimal bottom sheet (`useRootNavigator: true`) with serif prompt `"New task"`, underline text input, and `Add` pill button.
+- **Empty state (0 tasks):** Vertically centered muted copy:  
+  `"No tasks yet. Add what you want to work on, then update it in a check-in with #task."`
+- **Sections** (hairline-divided, hiding empty sections gracefully):
+  1. **`In progress`** — tasks with `status == inProgress`. Leading filled accent/warm dot (read-only indicator, no checkbox).
+  2. **`To do`** — tasks with `status == todo`. Leading hollow subtle circle (read-only indicator).
+  3. **`Completed today`** — tasks completed on `todayLocalDate`. Leading check icon + subtle muted strikethrough title.
+  4. **`Earlier completed`** *(collapsed by default with subtle toggle chevron + count)* — completed tasks grouped reverse-chronologically by `completedLocalDate`.
+- **Task management (no status toggles):** Tapping any task opens a minimal **Edit task** bottom sheet to **rename** or **delete** it, plus a quiet hint line: `"To mark In progress or Completed, check in with #task."` (Deleting a task cascades its `check_in_task_updates` without deleting the parent check-in notes.)
+
+---
+
+### 4.5 Review Screen (`"Your day"` / `/review/:date`)
+
+Dual-purpose: shows **today** on the Review tab, and any **past date** when pushed from Day Detail (`/day/:date`) or History (adds a subtle back chevron next to the title when pushed).
 
 - **Header:**
-  - Title (sans-serif): `Your day` (for today) or short weekday/label + date subtitle (`EEEE, d MMMM yyyy`, e.g. `Tuesday, 29 December 2026`).
-- **Empty state:** Muted centered copy (e.g., `"No check-ins to review yet today."`).
+  - Title (sans-serif): `Your day` (for today) or `Day review` + date subtitle (`EEEE, d MMMM yyyy`, e.g. `Tuesday, 29 December 2026`).
+- **Empty state:** Muted centered copy (`"No check-ins to review yet today."` / `"No check-ins on this day."`).
 - **Continuous Horizontal Mood-Gradient Timeline:**
   - Spans `startHour` (`first.hour`) to `endHour` (`max(first.hour + 1, last.hour + 1)` — so entries within `21:xx` display `21:00`–`22:00`, and entries from `09:15` to `17:40` display `09:00`–`18:00`).
   - Displays start hour label on left (and end hour label on right when span > 1 hour).
@@ -292,20 +336,36 @@ Dual-purpose: shows **today** on the Review tab, and any **past date** when push
 
 ---
 
-### 4.5 History Screen
-- **Header:** Title (sans-serif): `History`. No search bar in v1.
-- **Empty state:** Vertically centered `No earlier check-ins yet.` (`textSecondary`).
-- **Populated state:**
-  - Lazy `ListView` of past calendar dates (`localDate < today`), newest date first.
-  - Each date group renders:
-    - **Tappable date header** (`EEEE, d MMMM yyyy`, subtle entry count + chevron `›`) above a `1 px` `divider` hairline. Tapping pushes **Day Review** (`/review/:localDate`).
-    - Reverse-chronological `TimelineEntryTile` list reusing the hollow first-of-day node and mood-gradient vertical connectors. Tapping any entry opens **Edit mode**.
+### 4.6 History Screen (Story-Style Circular Calendar) & Day Detail (`/day/:date`)
+
+Replaces the long scrolling archive with a calm, Instagram-story-archive-inspired **monthly circular calendar grid** styled strictly in Injo's palette and typography.
+
+#### Calendar View (`History` Tab)
+- **Header:** Sans-serif title `History`.
+- **Empty state (0 check-ins in database):** Vertically centered `No earlier check-ins yet.` (`textSecondary`).
+- **Month `PageView`:**
+  - Spans chronologically from the **earliest check-in month** up to the **current month** (initial page = current month, rightmost dot!).
+  - Centered month heading (`MMMM yyyy`, e.g. `September 2026`, `Inter` medium `18 sp`, `textPrimary`).
+  - 7-column weekday row (`Sun` `Mon` `Tue` `Wed` `Thu` `Fri` `Sat` in `textSecondary`, `12.5 sp`, tabular alignment).
+  - 7-column grid of circular day cells (`~42–46 dp` circles with even spacing):
+    - **Photo day** *(at least 1 check-in with `imagePath != null`)*: Circular cropped thumbnail of the chronologically **first image of that day** (`cacheWidth: 160`) wrapped in a thin `2 px` ring colored with the day's **dominant mood** (tie-broken by latest check-in; falls back to `palette.accent` if untagged). Tappable → opens `/day/:localDate`.
+    - **Text-only check-in day** *(check-ins exist, no image)*: Circular `palette.surfaceElevated` fill with a `1.8 px` ring colored with the day's dominant mood (or `palette.accent`) and crisp day number (`textPrimary`, tabular). Tappable → opens `/day/:localDate`.
+    - **Empty day** *(no check-ins)*: Faint uncircled day number (`textSecondary` at ~35% opacity). Non-tappable.
+    - **Today highlight:** Subtle `palette.textPrimary` outer accent/bold number when no check-ins yet, so orientation is effortless.
+  - **Bottom pagination indicator:** Horizontal row of `6–7 dp` circles matching onboarding dots (active month filled `textPrimary`, inactive muted `borderControl`). When month count exceeds `12`, show a compact text pill (e.g. `3 / 14`) instead of overflowing dots.
+
+#### Day Detail Screen (`/day/:date`)
+- Pushed full-screen route when tapping any active day circle on the History calendar.
+- **Header:** Back chevron + formatted date (`EEEE, d MMMM yyyy`) + subtle **`Review`** text/icon button pushing `/review/:date`.
+- **Body:** Reverse-chronological vertical mood-gradient thread reusing `TimelineEntryTile` (complete with hollow first-of-day ring, task status pills, and right-side circular photo punches!).
+  - Tap circular punch → full-screen **Image Viewer**.
+  - Tap entry → **Check-in Composer (Edit mode)**.
 
 ---
 
-### 4.6 Settings Screen
+### 4.7 Settings Screen
 
-Scrollable `ListView` with sans-serif title `Settings` and three hairline-divided sections:
+Scrollable `ListView` with sans-serif title `Settings` and four hairline-divided sections:
 
 1. **`Appearance`**
    - **`Light or dark`:** Segmented control (`System` | `Light` | `Dark`). Active button uses `surfaceElevated`; inactive uses transparent fill + `1 px` `divider` border.
@@ -322,6 +382,10 @@ Scrollable `ListView` with sans-serif title `Settings` and three hairline-divide
 3. **`Your data`**
    - **`Export journal`** — `Save all your check-ins as a Markdown file, readable in any notes app.`
      - Writes `injo-journal-YYYY-MM-DD.md` to temp cache and opens the Android share/save sheet (`share_plus`). Shows SnackBar if there are no check-ins yet.
+   - **`Import journal`** — `Restore check-ins from a Markdown file exported by Injo.`
+     - Uses native Android `ACTION_OPEN_DOCUMENT` (`MethodChannel('com.injo.app/file_picker')`). Supports 12h/24h timestamps, mood tags, multi-line notes, and automatic duplicate skipping.
+4. **`About`** *(static, offline-first)*
+   - **Ronit Kumar** (`@1hp-Ronit · Pune, Maharashtra`), bio, external **GitHub** & **Source code** links (`url_launcher` with clipboard fallback), and version footer (`Injo · Offline-first`).
 
 ---
 
@@ -329,15 +393,52 @@ Scrollable `ListView` with sans-serif title `Settings` and three hairline-divide
 
 ### 5.1 Local Storage
 
-#### Drift SQLite Table: `check_ins`
+#### Drift SQLite Schema (`schemaVersion = 2`)
+
+**Table: `check_ins`**
 | Column | Type | Notes |
 | --- | --- | --- |
 | `id` | `TEXT` (UUID v4, PK) | Primary key |
-| `content` | `TEXT` | Trimmed non-empty note text |
+| `content` | `TEXT` | Trimmed note text (may be empty only when ≥ 1 task update is linked) |
 | `mood` | `INTEGER` (nullable) | `1..5` (`1=Awful` .. `5=Great`) |
 | `created_at` | `INTEGER` (UTC epoch ms) | Exact timestamp |
 | `local_date` | `TEXT` (`YYYY-MM-DD`, indexed) | Local calendar date for drift-free grouping |
 | `updated_at` | `INTEGER` (nullable) | Updated on edit |
+| `image_path` | `TEXT` (nullable, added in v2) | Local path under `<filesDir>/checkin_images/<uuid>.jpg` |
+
+**Table: `tasks` *(added in v2)***
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | `TEXT` (UUID v4, PK) | Primary key |
+| `title` | `TEXT` | Trimmed non-empty task title |
+| `status` | `TEXT` | `'todo'` \| `'inProgress'` \| `'completed'` (derived from check-in updates) |
+| `created_at` | `INTEGER` (UTC epoch ms) | Creation timestamp |
+| `completed_at` | `INTEGER` (nullable UTC epoch ms) | Set when latest status is `'completed'` |
+| `completed_local_date` | `TEXT` (nullable `YYYY-MM-DD`, indexed) | Local date completed (for `Completed today` / `Earlier completed`) |
+| `updated_at` | `INTEGER` (nullable) | Updated on rename or status change |
+
+**Table: `check_in_task_updates` *(added in v2)***
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | `TEXT` (UUID v4, PK) | Primary key |
+| `check_in_id` | `TEXT` (FK → `check_ins.id`, `ON DELETE CASCADE`, indexed) | Owning check-in |
+| `task_id` | `TEXT` (FK → `tasks.id`, `ON DELETE CASCADE`, indexed) | Affected task |
+| `new_status` | `TEXT` | `'inProgress'` \| `'completed'` |
+| `created_at` | `INTEGER` (UTC epoch ms) | Matches owning check-in timestamp for canonical ordering |
+
+**Migration (`v1 → v2`):**
+- `ALTER TABLE check_ins ADD COLUMN image_path TEXT`
+- Create `tasks` and `check_in_task_updates` tables + indexes (existing v1 check-ins preserved intact).
+- Enable SQLite foreign keys (`PRAGMA foreign_keys = ON`) in `MigrationStrategy.beforeOpen`.
+
+**Task Status Consistency Rule:**
+- Whenever a check-in's task updates are added, edited, or deleted (including check-in deletion), recompute each affected task's `status`, `completedAt`, and `completedLocalDate` from the **latest remaining row** in `check_in_task_updates` ordered by `created_at DESC, id DESC`. If none remain, reset to `status = 'todo'`, `completedAt = null`, `completedLocalDate = null`.
+
+#### Native Android Media Storage (`MethodChannel('com.injo.app/media_picker')`)
+- Methods: `pickImageFromGallery()` and `captureImageFromCamera()` (both return compressed absolute local file path under `<filesDir>/checkin_images/<uuid>.jpg`, or `null` if cancelled).
+- Uses Android's `ACTION_PICK` / `ACTION_OPEN_DOCUMENT` for gallery and `MediaStore.ACTION_IMAGE_CAPTURE` with `FileProvider` (`${applicationId}.fileprovider`) for camera — **zero new Flutter packages** and no `CAMERA` permission required.
+- Downsamples to max `1600 px`, corrects EXIF orientation (`android.media.ExifInterface`), compresses JPEG at quality `85`.
+- Orphaned `.jpg` files are deleted whenever an image is replaced, removed, or its check-in is deleted.
 
 #### `shared_preferences` Keys
 | Key | Type | Default |
@@ -362,7 +463,7 @@ Scrollable `ListView` with sans-serif title `Settings` and three hairline-divide
 - **Interval check-in reminder:** Scheduled as a one-shot notification at `now + intervalReminderMinutes` whenever a check-in is saved/edited or the setting changes — only if target time falls within `[dayStartMinutes, dayEndMinutes]`. Tapping opens **Check-in Composer**.
 - Handle Android 12+ exact-alarm fallback cleanly (use `inexactAllowWhileIdle` so no special `SCHEDULE_EXACT_ALARM` Play Store permission is required!).
 
-### 5.3 Markdown Export Format
+### 5.3 Markdown Export & Import Format (v1 + v2 Compatible)
 ```markdown
 # Injo Journal
 
@@ -370,8 +471,11 @@ Scrollable `ListView` with sans-serif title `Settings` and three hairline-divide
 
 - **21:37** — Heyy
 - **21:37** *(Great)* — Hello
+  - *Task:* Finish outline *(Completed)*
+  - *Image:* `2b4f8c10.jpg`
 ```
 Dates ordered reverse-chronologically; entries within a day ordered reverse-chronologically to match the app thread.
+- `MarkdownImportService` remains fully backward-compatible with v1 `.md` exports and cleanly recognizes/skips `- *Task:*` and `- *Image:*` metadata lines so imported note bodies stay clean. (Task status lines are also ignored safely when no matching task exists.)
 
 ---
 
@@ -391,10 +495,13 @@ Dates ordered reverse-chronologically; entries within a day ordered reverse-chro
 - `go_router` — declarative routing & `StatefulShellRoute.indexedStack`
 - `intl` — date/time formatting
 - `uuid` — IDs
-- `flutter_local_notifications` + `timezone` + `flutter_timezone` — local reminders
+- `flutter_local_notifications` (`^22.3.3`) + `timezone` + `flutter_timezone` — local reminders
 - `path_provider` + `share_plus` — Markdown export & Android share sheet
-- `flutter_colorpicker` (or lightweight custom HSV wheel painter) — Custom color scheme wheel + hex input
+- `flutter_colorpicker` — Custom color scheme wheel + hex input
+- `url_launcher` (`^6.3.3`) — external links in `Settings → About`
 - Bundled font files: `Newsreader` + `Inter` in `assets/fonts/`
+- Bundled mascot assets: `assets/images/injo_mascot_dark.png`, `assets/images/injo_mascot_light.png`
+- Native Android `MethodChannel`s (zero extra packages): `com.injo.app/file_picker` (Markdown import) and `com.injo.app/media_picker` (gallery + camera photo attachment)
 
 ### 6.3 Feature-First Folder Layout
 ```text
@@ -419,23 +526,40 @@ lib/
 │       └── app_router.dart
 ├── data/
 │   ├── db/
-│   │   ├── app_database.dart
-│   │   └── check_in_dao.dart
+│   │   ├── app_database.dart           # Schema v2 (check_ins, tasks, check_in_task_updates)
+│   │   ├── check_in_dao.dart
+│   │   └── task_dao.dart
 │   ├── models/
 │   │   ├── mood.dart
+│   │   ├── task.dart
 │   │   └── app_settings.dart
 │   ├── repositories/
 │   │   ├── check_in_repository.dart
+│   │   ├── task_repository.dart
 │   │   └── settings_repository.dart
 │   └── services/
 │       ├── notification_service.dart
-│       └── markdown_export_service.dart
+│       ├── markdown_export_service.dart
+│       ├── markdown_import_service.dart
+│       └── image_attachment_service.dart
 └── features/
     ├── onboarding/
     ├── today/
+    ├── todos/
+    │   ├── todos_screen.dart
+    │   └── widgets/
+    │       └── task_editor_sheet.dart
     ├── checkin/
+    │   ├── checkin_screen.dart
+    │   └── widgets/
+    │       ├── image_viewer_screen.dart
+    │       └── task_picker_panel.dart
     ├── review/
     ├── history/
+    │   ├── history_screen.dart         # Story-archive circular calendar grid
+    │   ├── day_detail_screen.dart      # /day/:date thread + Review shortcut
+    │   └── widgets/
+    │       └── calendar_month_page.dart
     └── settings/
         └── widgets/
             ├── mode_segmented_control.dart
@@ -461,5 +585,7 @@ lib/
    Build `ReviewScreen` (continuous multi-hour gradient axis, soft-blended proportional mood bar, percentage breakdown over tagged entries, day-review route mode) and `HistoryScreen` (empty + grouped inline threads with tap-header-to-review).
 4. **Phase 4 — Settings, Custom Theme Picker, Reminders & Export**  
    Wire `System`/`Light`/`Dark`, 10+`Custom` swatches + live-preview HSV/hex sheet, `Your day` time pickers, `60/90/120/180 min` reminder interval chips, Android notification scheduling, and Markdown export/share.
-5. **Phase 5 — Tests & Visual Verification**  
-   Unit tests (gradient stop builder, mood percentages, WCAG contrast derivation, midnight rollover, Markdown export, reminder windows), widget tests (onboarding, empty/populated states, edit/delete, custom theme sheet), and `flutter analyze` + Android debug APK build verification against [`Design/`](Design/).
+5. **Phase 5 — Tests & Visual Verification *(Complete in v1.0.0)***  
+   Unit tests (gradient stop builder, mood percentages, WCAG contrast derivation, midnight rollover, Markdown export/import, reminder windows), widget tests (onboarding, empty/populated states, edit/delete, custom theme sheet), release APK + GitHub Release `v1.0.0`.
+6. **Phase 6 — v1.1 Features (Branch: `feat/v1.1-photos-calendar-todos`)**  
+   Drift schema v2 migration (`image_path`, `tasks`, `check_in_task_updates`), native Android Gallery+Camera `MethodChannel` + `FileProvider`, circular photo punch & full-screen viewer, `Todos` tab + 5-tab shell, `#task` composer picker & timeline status pills, story-style circular `History` calendar + `/day/:date` Day Detail route, Markdown v2 export/import compatibility, device QA, and merge to `main` once approved.

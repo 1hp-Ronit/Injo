@@ -1,8 +1,9 @@
 # Injo — Progress Log
 
-**Last updated:** 2026-12-29  
-**Current phase:** Released **`v1.0.0`** on GitHub (`Injo-v1.0.0.apk`)  
-**Next up for fresh session:** User smoke-test feedback on `CPH2613` (dark/light themes, custom picker, mood gradients, notifications, Markdown export).
+**Last updated:** 2027-01-02  
+**Active branch:** `feat/v1.1-photos-calendar-todos` *(branched from `main` / `v1.0.0`; merge only when approved)*  
+**Current phase:** Planning complete for **Phase 6 (v1.1)** — awaiting go-ahead to start **Slice 6.1**  
+**Next up for fresh session:** **Phase 6 / Slice 6.1** — Drift schema v2 migration (`image_path`, `tasks`, `check_in_task_updates`), DAOs, repositories, and migration/status-recompute unit tests.
 
 ---
 
@@ -21,6 +22,13 @@
 | 4 | 4.1 | Settings Appearance & Custom theme sheet | `[x]` Done | `083122c` | `System`/`Light`/`Dark`, 10+`Custom` swatches, HSV/hex live preview sheet, 33/33 tests |
 | 4 | 4.2 | Reminders, notifications & Markdown export | `[x]` Done | `e3b2e27` | `ReminderPlanner`, `NotificationService`, boot receiver, interval chips, `.md` export, 38/38 tests |
 | 5 | 5.1 | Full verification, emulator smoke test & polish | `[x]` Done | `e3b2e27` | `flutter analyze` clean, 38/38 tests, debug APK built & installed on `CPH2613` via `adb` |
+| 6 | 6.1 | Drift schema v2 migration & task data layer | `[ ]` Pending | — | Ready to start on `feat/v1.1-photos-calendar-todos` |
+| 6 | 6.2 | Native Android media picker & camera channel | `[ ]` Pending | — | Zero new packages (`FileProvider` + `ExifInterface`) |
+| 6 | 6.3 | Check-in photo, circular punch & image viewer | `[ ]` Pending | — | `InteractiveViewer` + Hero transition |
+| 6 | 6.4 | Todos tab & 5-tab navigation shell | `[ ]` Pending | — | `Today · Todos · Review · History · Settings` |
+| 6 | 6.5 | `#task` inline picker & timeline status pills | `[ ]` Pending | — | Multi-task updates per check-in |
+| 6 | 6.6 | History story-style calendar & `/day/:date` | `[ ]` Pending | — | Circular grid + Day Detail + Review link |
+| 6 | 6.7 | Markdown v2 metadata & full v1.1 verification | `[ ]` Pending | — | Merge to `main` only after user approval |
 
 Status key: `[ ]` Pending · `[~]` In progress · `[x]` Done (tested, committed, pushed) · `[!]` Blocked
 
@@ -52,9 +60,11 @@ Status key: `[ ]` Pending · `[~]` In progress · `[x]` Done (tested, committed,
 - **2026-12-29 (Clickable links):** Added user-approved `url_launcher ^6.3.3` + Android `https` `<queries>` intent so **GitHub** and **Source code** open directly in the external browser (with clipboard fallback). Verified `flutter analyze` (No issues), `services_test.dart` (5/5), and `app-debug.apk` built (46.4s).
 - **2026-12-29 (Import & copy cleanup):** Removed all “interstitial” wording from `onboarding_screen.dart`, `pubspec.yaml`, `README.md`, and `SPEC.md`. Added zero-dependency `MarkdownImportService` (`MethodChannel` + Android `ACTION_OPEN_DOCUMENT` in `MainActivity.kt`) with 12h/24h parsing, multi-line notes, and duplicate skipping; wired `Import journal` under `Settings → Your data`. Verified `flutter analyze` (No issues), `flutter test` (+39 passed), and `app-debug.apk` built (20.1s).
 - **2026-12-29 (Mascot & Release v1.0.0):** Added transparent dark/light cat mascot PNGs from `Design/Logo.png` to `TodayScreen` (`88×88` empty state, `34×34` populated header). Verified `flutter analyze` (No issues), `flutter test` (+39 passed), built `app-release.apk` (64.3MB), tagged `v1.0.0`, and published GitHub Release `v1.0.0`.
+- **2027-01-02 (v1.1 Planning):** Created branch `feat/v1.1-photos-calendar-todos` from `main`. Finalized decisions for check-in photos (native Android gallery+camera `MethodChannel`, zero new libs), History story-style circular calendar (`/day/:date` Day Detail + mood rings + photo/number/empty states), and persistent `Todos` tab (`Today · Todos · Review · History · Settings`, status updates exclusively via `#task` in check-ins). Updated `SPEC.md` (v3.0), `AGENTS.md`, `docs/implementationPlan.md` (Phase 6, Slices 6.1–6.7), and `docs/Progress.md`.
 
 ---
 
 ## Session Handoff Notes
-- **All planned slices complete.** Ready for user QA on `CPH2613` — report any visual/layout/behavior tweaks against `Design/` and we’ll iterate cleanly.
+- Active branch: `feat/v1.1-photos-calendar-todos`. Do **not** merge to `main` until user approves.
+- Ready to implement **Phase 6 / Slice 6.1** (Drift schema v2 migration, `task_dao.dart`, `task_repository.dart`, calendar summary query, and unit tests).
 - Remember: ask before adding any package not already listed in `SPEC.md §6.2`.
