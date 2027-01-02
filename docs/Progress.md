@@ -1,9 +1,9 @@
 # Injo — Progress Log
 
 **Last updated:** 2027-01-02  
-**Active branch:** `feat/v1.1-photos-calendar-todos` *(branched from `main` / `v1.0.0`; merge only when approved)*  
-**Current phase:** Phase 6 (v1.1) **complete** on `feat/v1.1-photos-calendar-todos` — awaiting user approval before merging into `main`  
-**Next up for fresh session:** User QA on `CPH2613`; once approved, merge `feat/v1.1-photos-calendar-todos` into `main`, update `README.md`, and release `v1.1.0`.
+**Active branch:** `main` *(v1.1 merged from `feat/v1.1-photos-calendar-todos`)*  
+**Current phase:** **v1.1 complete & merged into `main`**  
+**Next up for fresh session:** Optional v1.1.0 release APK / GitHub Release, `README.md` v1.1 refresh, or next feature branch.
 
 ---
 
@@ -29,7 +29,7 @@
 | 6 | 6.5 | `#task` inline picker & timeline status pills | `[x]` Done | `b607844` | `#task` token + chip, multi-task updates, empty-text+task submit, pills, 52/52 tests |
 | 6 | 6.6 | History story-style calendar & `/day/:date` | `[x]` Done | `5acac70` | Swipeable circular calendar, dots/`X / Y` pill, `DayDetailScreen`, 54/54 tests |
 | 6 | 6.7 | Markdown v2 metadata & full v1.1 verification | `[x]` Done | `aa46c5a` | v2 export/import metadata, 55/55 tests, debug APK built (23.7s), installed on `CPH2613` |
-| 6 | 6.8 | QA polish: image decode fix, declutter, tasks onboarding & About page | `[x]` Done | *(this commit)* | Fixed `decodeFile` bounds bug, removed example clutter, Todos info popup, 4-page onboarding, `/about` w/ bundled GitHub avatar |
+| 6 | 6.8 | QA polish: image decode fix, declutter, tasks onboarding & About page | `[x]` Done | `7533dd5` | Fixed `decodeFile` bounds bug, removed example clutter, Todos info popup, 4-page onboarding, `/about` w/ bundled GitHub avatar |
 
 Status key: `[ ]` Pending · `[~]` In progress · `[x]` Done (tested, committed, pushed) · `[!]` Blocked
 
