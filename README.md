@@ -53,9 +53,11 @@ Grab the latest APK from [GitHub Releases](https://github.com/1hp-Ronit/Injo/rel
 
 - **21:37** — Wrapped up the outline, heading for a walk.
 - **18:10** *(Great)* — Fixed the timeline gradient seam.
+  - *Task:* Finish outline *(Completed)*
+  - *Image:* `2b4f8c10.webp`
 ```
 
-Import supports both `EEEE, d MMMM yyyy` and `yyyy-MM-dd` date headings, 12-hour and 24-hour timestamps, optional mood labels, and indented multi-line notes.
+Import supports both `EEEE, d MMMM yyyy` and `yyyy-MM-dd` date headings, 12-hour and 24-hour timestamps, optional mood labels, and indented multi-line notes (safely ignoring optional `- *Task:*` and `- *Image:*` metadata lines). For full backup including photos and tasks, use **Backup (.zip)** / **Restore (.zip)** in `Settings → Your data`.
 
 ## Privacy
 
@@ -68,34 +70,36 @@ Import supports both `EEEE, d MMMM yyyy` and `yyyy-MM-dd` date headings, 12-hour
 - **Framework:** Flutter `3.47.6` (Dart `3.13.5`), Android-only (`com.injo.app`)
 - **State & routing:** Riverpod (`flutter_riverpod`) and `go_router`
 - **Storage:** Drift (SQLite) and `shared_preferences`
-- **Notifications & export:** `flutter_local_notifications`, `timezone`, `flutter_timezone`, `path_provider`, `share_plus`, plus a native Android `ACTION_OPEN_DOCUMENT` `MethodChannel` for Markdown import
+- **Notifications & export:** `flutter_local_notifications`, `timezone`, `flutter_timezone`, `path_provider`, `share_plus`
+- **Native Android `MethodChannel`s (zero extra packages):** `file_picker` (Markdown import via SAF), `media_picker` (gallery + camera via `FileProvider` with adaptive WebP compression), `backup` (`.zip` archive export/restore with zip-slip protection), and `auth` (`BiometricPrompt` / `KeyguardManager` App lock)
 - **Typography:** Bundled `Newsreader` (serif prompts & onboarding titles) and `Inter` (UI, body, and tabular figures)
 - **Theme picker:** `flutter_colorpicker` with custom contrast derivation (`CustomThemeBuilder`)
-- **Links:** `url_launcher` (external links in `Settings → About`)
+- **Links:** `url_launcher` (external links in the dedicated **About** page)
 
 ## Project Structure
 
 ```text
 lib/
 ├── main.dart
-├── app.dart
+├── app.dart            # Theme, notifications, lifecycle & App lock overlay
 ├── core/
 │   ├── router/app_router.dart
 │   ├── theme/          # InjoPalette, 10 presets, typography, CustomThemeBuilder
 │   ├── utils/          # MoodGradient helpers, OS 12h/24h time formatting
-│   └── widgets/        # InjoSwitch, PillButton, MoodIcon, NavIcon, TimelineEntryTile
+│   └── widgets/        # InjoSwitch, PillButton, MoodIcon, NavIcon, TimelineEntryTile, TaskStatusPills
 ├── data/
-│   ├── db/             # Drift table & DAO (+ generated .g.dart)
-│   ├── models/         # Mood enum & AppSettings
-│   ├── repositories/   # CheckInRepository, SettingsRepository, midnight rollover
-│   └── services/       # NotificationService, MarkdownExportService, MarkdownImportService
+│   ├── db/             # Drift schema v2 (check_ins, tasks, check_in_task_updates) & DAOs
+│   ├── models/         # Mood, TaskStatus/TaskItem, AppSettings
+│   ├── repositories/   # CheckInRepository, TaskRepository, SettingsRepository
+│   └── services/       # Notifications, Markdown export/import, ImageAttachment, Backup (.zip), AppLock
 └── features/
-    ├── onboarding/
-    ├── today/
-    ├── checkin/
-    ├── review/
-    ├── history/
-    └── settings/
+    ├── onboarding/     # 4-page intro incl. #task walkthrough
+    ├── today/          # Reverse-chron gradient thread, photo punches, swipe + Undo
+    ├── todos/          # Summary card, grouped task cards, info dialog, swipe + Undo
+    ├── checkin/        # Composer, #task inline picker + quick-create, photo sheet & viewer
+    ├── review/         # Day · Week · Month moods, timeline strip & task stats
+    ├── history/        # Story-style circular calendar & swipeable /day/:date detail
+    └── settings/       # Themes, reminders, privacy/App lock, backup/export & About page
 ```
 
 ## Build From Source
